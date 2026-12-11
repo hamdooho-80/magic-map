@@ -35,7 +35,7 @@ button:focus-visible,.place:focus-visible{outline:4px solid var(--gold);outline-
 .lock::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--gold)}
 .lock.hold::after{width:100%;transition:width 1.5s linear}
 .map{position:relative;overflow:hidden}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
 .place{cursor:pointer;outline:none}
 .map text{font-family:Fredoka,system-ui,sans-serif}
 .tw{animation:tw 2.6s ease-in-out infinite}
@@ -113,6 +113,81 @@ label.opt{display:inline-flex;align-items:center;cursor:pointer}
 .cbtn{background:#2bb673;color:#fff;border:4px solid var(--ink);border-radius:20px;font-size:22px;font-weight:700;padding:8px 24px;box-shadow:0 5px 0 var(--ink);min-height:52px;margin:4px}
 .cbtn.alt{background:#fff;color:var(--ink)}
 .danger{border-color:var(--coral);color:var(--coral)}
+button.stars{border:0;cursor:pointer}
+.dock{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;z-index:2}
+.dock button{background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:6px 16px 6px 10px;min-height:56px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.dock button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.map .dock svg{position:static;width:34px;height:34px;flex:none}
+.trayp{display:none;position:absolute;left:0;right:0;bottom:0;background:#fffdf6;border-top:4px solid var(--ink);padding:10px max(12px,2vw) max(12px,env(safe-area-inset-bottom,0px));z-index:3}
+.tray-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.tray-h b{font-size:20px}
+.titems{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px}
+.titem{flex:none;width:96px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 4px;display:grid;justify-items:center;gap:2px;font-size:14px;font-weight:600}
+.titem svg{width:64px;height:64px}
+.tempty{margin:6px 0;opacity:.75}
+body.decor .dock,body.decor .tip{display:none}
+body.decor .trayp{display:block}
+body.decor .place{pointer-events:none}
+.deco{cursor:grab}
+body:not(.decor) .deco{pointer-events:none}
+.dx{cursor:pointer}
+.box.wide{width:min(100%,860px)}
+.box h3{margin:14px 0 6px;font-size:18px;text-align:left}
+.wallet{font-size:20px;display:flex;align-items:center;justify-content:center;gap:6px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:8px 0 14px}
+.scard{background:#fff7fb;border:3px solid var(--ink);border-radius:22px;padding:14px 12px;display:grid;gap:6px;justify-items:center;align-content:start}
+.scard svg{width:96px;height:84px}
+.scard b{font-size:21px}
+.scard p{margin:0;font-size:15px;opacity:.85}
+.scard .ask{opacity:1;font-weight:700;color:var(--coral)}
+.cost{display:inline-flex;align-items:center;gap:4px;background:#fff3c4;border:2px solid var(--ink);border-radius:999px;padding:1px 12px 1px 6px;font-weight:700;font-size:17px}
+.need{color:var(--coral);font-size:14px}
+.how{background:#eaf6fd;border-radius:16px;padding:10px 14px;text-align:left;font-size:15px}
+.how b{margin-right:6px}
+.sbtn{background:#2bb673;color:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);min-height:48px;padding:0 18px;font-weight:700;font-size:17px;margin:4px}
+.sbtn.alt{background:#fff;color:var(--ink)}
+.sbtn:disabled{background:#d9d6de;color:#6b6575;box-shadow:none;cursor:default}
+.sbtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.row2{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.chest{position:relative;width:min(240px,60vw);margin:0 auto}
+.chest>svg{width:100%;height:auto}
+.chest.shake{animation:chs .25s ease-in-out infinite}
+@keyframes chs{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.pop{position:absolute;left:50%;top:-14%;width:58%;transform:translateX(-50%);animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.pop svg{width:100%;height:auto;aspect-ratio:1}
+.pop.solo{position:static;transform:none;width:60%;margin:0 auto}
+@keyframes pop{from{transform:translateX(-50%) translateY(40%) scale(.2);opacity:0}}
+.pop.solo{animation:none}
+.wgrid{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:start;text-align:left}
+.wprev{position:relative;background:#ffeaf2;border-radius:22px;padding:10px}
+.wprev>svg{width:100%;height:auto}
+.wpet{position:absolute;right:-6px;bottom:4px}
+.witems{display:flex;flex-wrap:wrap;gap:8px}
+.witem{width:86px;min-height:86px;background:#fff;border:3px solid #1d2b5333;border-radius:16px;padding:4px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600}
+.witem svg{width:56px;height:52px}
+.witem[aria-pressed=true]{border-color:var(--coral);background:#fff0f6}
+.witem.none{font-size:15px}
+.witem.locked{border-style:dashed;color:#1d2b5355;font-size:28px;font-weight:700;background:#faf8fc}
+.dwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;text-align:left}
+#dc{width:min(62vw,56svh,520px);height:auto;aspect-ratio:1;background:#fff;background-image:radial-gradient(#e7e2ee 1.2px,transparent 1.4px);background-size:22px 22px;border:4px solid var(--ink);border-radius:20px;touch-action:none;display:block}
+.dcols{display:grid;grid-template-columns:repeat(5,44px);gap:8px;margin-bottom:12px}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #1d2b5355}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.dsizes{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.sz{width:52px;height:48px;border:3px solid #1d2b5333;border-radius:14px;background:#fff;display:grid;place-items:center}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.sz.txt{width:auto;padding:0 12px;font-weight:600}
+.sz[aria-pressed=true]{border-color:var(--ink);background:#fff0f6}
+.ticket{margin:4px auto 14px;max-width:340px;background:#ffeaf2;border:4px dashed var(--coral);border-radius:20px;padding:18px;display:grid;gap:6px}
+.ticket small{font-size:14px;color:var(--coral);font-weight:700}
+.ticket b{font-size:30px;line-height:1.15}
+.ticket span{font-size:14px;opacity:.7}
+.rw{display:flex;gap:8px}
+.rw input{flex:1;min-width:0;font:inherit;font-size:16px;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;min-height:44px}
+.dthumbs{display:flex;flex-wrap:wrap;gap:8px}
+.dthumbs div{display:grid;justify-items:center;gap:4px}
+.dthumbs img{width:64px;height:64px;object-fit:contain;background:#f6f3f9;border-radius:12px}
+@media(max-width:700px){.wgrid,.dwrap{grid-template-columns:minmax(0,1fr)}.wprev{max-width:200px;margin:0 auto}#dc{width:min(84vw,46svh)}.dock button span{display:none}.dock button{padding:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){.hi span{display:none}.me{width:40px;height:48px}.pick b{font-size:20px}}
 </style>
@@ -121,12 +196,18 @@ label.opt{display:inline-flex;align-items:center;cursor:pointer}
 <header class="top">
   <div class="me" id="meMini"></div>
   <div class="hi"><b id="hello">안녕!</b><span>가고 싶은 곳을 눌러요</span></div>
-  <div class="stars" aria-label="모은 별"><svg viewBox="0 0 40 40"><use href="#star"/></svg><span id="starN">0</span></div>
+  <button class="stars" id="starBtn" aria-label="별 가게 열기"><svg viewBox="0 0 40 40"><use href="#star"/></svg><span id="starN">0</span></button>
   <button class="lock" aria-label="어른 화면 (길게 누르기)"></button>
 </header>
 <div class="map" id="map">
   <svg id="scene" viewBox="240 55 800 660" preserveAspectRatio="xMidYMid slice" role="img" aria-label="마법 섬 지도"></svg>
   <div class="tip" id="tip">Where shall we go? 어디로 갈까요?</div>
+  <nav class="dock" id="dock" aria-label="별로 할 수 있는 것">
+    <button data-open="shop"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#star"/></svg><span>별 가게</span></button>
+    <button data-open="ward"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6a4 4 0 1 1 4 4c-2 0-4 1-4 4l16 12v4H4v-4l16-12" fill="none" stroke="#5a3a4a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>옷장</span></button>
+    <button data-open="decor"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="16" r="6" fill="#ff8fbf" stroke="#5a3a4a" stroke-width="2.5"/><circle cx="26" cy="16" r="6" fill="#ffd24a" stroke="#5a3a4a" stroke-width="2.5"/><circle cx="20" cy="25" r="6" fill="#c9a7ff" stroke="#5a3a4a" stroke-width="2.5"/><path d="M20 31v6" stroke="#3fbf5a" stroke-width="3"/></svg><span>섬 꾸미기</span></button>
+  </nav>
+  <div class="trayp" id="tray"><div class="tray-h"><b>섬 꾸미기</b><button class="sbtn" id="decorDone">다 했어요</button></div><div class="titems" id="trayItems"></div></div>
 </div>
 
 <section class="full" id="world" aria-label="놀이 세계">
@@ -157,6 +238,18 @@ label.opt{display:inline-flex;align-items:center;cursor:pointer}
   <div class="grid" id="pbody"></div>
 </section>
 
+<section class="full dim" id="shop" aria-label="별 가게"><div class="box wide" id="shopBody"></div></section>
+<section class="full dim" id="prize" aria-label="선물"><div class="box" id="prizeBody"></div></section>
+<section class="full dim" id="ward" aria-label="마법 옷장"><div class="box wide" id="wardBody"></div></section>
+<section class="full dim" id="draw" aria-label="그림 그리기">
+  <div class="box wide"><h2>내 그림 아이템</h2><p>섬에 놓을 물건을 그려요. 집, 나무, 동물, 무엇이든 좋아요!</p>
+    <div class="dwrap"><canvas id="dc" width="600" height="600"></canvas>
+      <div class="dtools"><div class="dcols" id="dcols"></div><div class="dsizes" id="dsizes"></div>
+        <div class="row2"><button class="sbtn alt" id="dundo">되돌리기</button><button class="sbtn alt" id="dclear">모두 지우기</button></div>
+        <p class="small" id="dmsg"></p>
+        <div class="row2"><button class="sbtn" id="ddone">완성 (별 20개)</button><button class="sbtn alt" id="dcancel">그만하기</button></div>
+        <p class="small">완성을 누를 때만 별을 써요.</p></div></div></div>
+</section>
 <section class="full dim" id="crop" aria-label="얼굴 사진 맞추기">
   <div class="box"><h2>얼굴 맞추기</h2><p>사진을 끌어서 얼굴을 동그라미 안에 맞춰 주세요.</p>
     <canvas id="cc" width="520" height="520"></canvas>
@@ -165,6 +258,7 @@ label.opt{display:inline-flex;align-items:center;cursor:pointer}
     <p class="small" id="cmsg"></p></div>
 </section>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="stk3" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feOffset in="d" dy="2" result="o"/><feFlood flood-color="#5a3a4a" flood-opacity=".18"/><feComposite in2="o" operator="in" result="sh"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="stk" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/><feOffset in="d" dy="4" result="o"/><feFlood flood-color="#5a3a4a" flood-opacity=".18"/><feComposite in2="o" operator="in" result="sh"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <path id="star" d="M20 3l5 11 12 1.5-9 8.5 2.5 12L20 30l-10.5 6 2.5-12-9-8.5L15 14z" fill="#ffcf3a" stroke="#1d2b53" stroke-width="3" stroke-linejoin="round"/>
   <pattern id="check" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff"/><rect width="12" height="12" fill="#ff5a5f"/><rect x="12" y="12" width="12" height="12" fill="#ff5a5f"/></pattern>
@@ -198,7 +292,7 @@ const faceRec=()=>{try{return JSON.parse(localStorage.getItem(FKEY)||'null')||{}
 const facePhoto=()=>{const f=faceRec();return f.on&&f.img?f.img:null};
 let heroN=0;
 const hero=(t,opt={})=>{
- const P=HP,ln=`stroke="${P.line}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`,sh=(c,x='')=>`fill="${P[c]}" ${ln} ${x}`;
+ const W=opt.wear||D.wear||{},P=Object.assign({},HP),ln=`stroke="${P.line}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`,sh=(c,x='')=>`fill="${P[c]}" ${ln} ${x}`;
  const spark=(x,y,r,c=P.gold)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${c}"/>`;
  const star=(x,y,r)=>`<path d="${Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;return `${i?'L':'M'}${(x+Math.cos(a)*rr).toFixed(1)} ${(y+Math.sin(a)*rr).toFixed(1)}`}).join('')}Z" ${sh('gold')}/>`;
  const eye=(x,y,lash,s)=>`<ellipse cx="${x}" cy="${y}" rx="9.5" ry="12.5" fill="${P.eye}"/><ellipse cx="${x}" cy="${y+5}" rx="6.5" ry="5.5" fill="#a8507e" opacity=".85"/><circle cx="${x-3.5}" cy="${y-5}" r="4.2" fill="#fff"/><circle cx="${x+3.5}" cy="${y+5}" r="2" fill="#fff"/>${lash?`<path d="M${x+s*7} ${y-9}q${s*5}-3 ${s*7}-1M${x+s*9} ${y-5}q${s*5}-1 ${s*7} 1" stroke="${P.eye}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:''}`;
@@ -208,7 +302,10 @@ const hero=(t,opt={})=>{
  const bag=`<path d="M122 150 140 190" stroke="${P.line}" stroke-width="3"/><rect x="132" y="186" width="22" height="18" rx="5" ${sh('gold')}/><path d="M132 193h22" stroke="${P.line}" stroke-width="2.5"/>`;
  const photo=opt.photo===undefined?facePhoto():opt.photo,id=`fc${heroN++}`;
  const head=photo?`<clipPath id="${id}"><circle cx="100" cy="92" r="52"/></clipPath><circle cx="100" cy="92" r="54" ${sh('skin')}/><image href="${photo}" x="46" y="38" width="108" height="108" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><circle cx="100" cy="92" r="53" fill="none" stroke="${P.line}" stroke-width="3.5"/>`:`<circle cx="100" cy="92" r="54" ${sh('skin')}/>`;
- const prince=t==='prince';
+ const prince=t==='prince',rbid='rb'+id;
+ const oi=W.outfit&&ITEM[W.outfit];if(oi){if(prince)P.jacket=oi.c[0];else{P.dress=oi.c[0];P.dressL=oi.c[1]}}
+ if(W.back==='b-rainbow'&&prince)P.cape=`url(#${rbid})`;
+ const back=W.back==='b-wing'?wingArt():W.back==='b-rainbow'&&!prince?`<path d="${capePath}" fill="url(#${rbid})" ${ln}/>`:'';
  const pre=prince?
   `<path d="M72 148C58 180 56 208 58 224h84c2-16 0-44-14-76Z" ${sh('cape')}/><rect x="86" y="196" width="12" height="24" rx="5" ${sh('pants')}/><rect x="102" y="196" width="12" height="24" rx="5" ${sh('pants')}/>
   <path d="M80 150h40c6 18 8 34 6 50H74c-2-16 0-32 6-50Z" ${sh('jacket')}/><path d="M80 152l42 44" stroke="${P.gold}" stroke-width="7" stroke-linecap="round"/>${[166,180,194].map(y=>`<circle cx="100" cy="${y}" r="3.2" fill="${P.gold}"/>`).join('')}
@@ -224,8 +321,8 @@ const hero=(t,opt={})=>{
   :`<path d="M72 ${photo?40:48} 78 ${photo?20:28}l10 12 12-18 12 18 10-12 6 20q-28-8-56 0Z" ${sh('gold')} ${photo?'transform="translate(0 0)"':''}/><circle cx="100" cy="${photo?30:38}" r="5.5" ${sh('gem')}/>`;
  const face=prince?`${eye(80,102,0,-1)}${eye(120,102,0,1)}${cheek(68,118)}${cheek(132,118)}<path d="M94 120q6 6 12 0" stroke="${P.eye}" stroke-width="3" fill="none" stroke-linecap="round"/>`
   :`${eye(80,100,1,-1)}${eye(120,100,1,1)}${cheek(68,116)}${cheek(132,116)}<path d="M93 118q7 9 14 0z" fill="#e8577a" stroke="${P.line}" stroke-width="2.5" stroke-linejoin="round"/>`;
- const body=pre+head+(photo?'':hair)+crown+(photo?'':face);
- return `<svg viewBox="0 0 200 240" aria-hidden="true"><ellipse cx="100" cy="228" rx="52" ry="7" fill="${P.line}" opacity=".12"/><g filter="url(#stk)">${body}</g>${spark(28,40,7,'#fff')}${spark(176,70,5,'#fff')}</svg>`;
+ const body=back+pre+head+(photo?'':hair)+(W.head?headArt(W.head,photo?-8:0):crown)+(photo?'':face);
+ return `<svg viewBox="0 0 200 240" aria-hidden="true">${W.back==='b-rainbow'?`<defs>${rbGrad(rbid)}</defs>`:''}<ellipse cx="100" cy="228" rx="52" ry="7" fill="${P.line}" opacity=".12"/><g filter="url(#stk)">${body}</g>${spark(28,40,7,'#fff')}${spark(176,70,5,'#fff')}</svg>`;
 };
 
 /* ---------- map scene (sticker style) ---------- */
@@ -286,7 +383,8 @@ const drawMap=()=>{
  s+=[[330,420,'blossom',.85],[700,140,'green',.75],[1015,470,'fruit',.8],[760,660,'green',.75],[300,470,'fruit',.7],[1010,300,'blossom',.7],[470,380,'green',.6],[780,440,'fruit',.6]].map(t=>tree(...t)).join('')+mush(350,600)+mush(372,612)+mush(985,230);
  s+=`<g transform="translate(${CASTLE.x} ${CASTLE.y})">${castleArt()}</g>`+spark(470,170,10,'#fff',1,'tw')+spark(820,150,8,'#fff',1,'tw')+spark(540,260,6,'#ffd24a')+spark(745,240,7,'#ffd24a',1,'tw');
  s+=WORLDS.map(w=>`<g class="place${w.open?' open':''}" data-w="${w.id}" role="button" tabindex="0" aria-label="${w.mystery?'비밀 장소, 곧 열려요':w.ko+(w.open?'':', 곧 열려요')}" transform="translate(${w.x} ${w.y})">${placeArt(w)}</g>`).join('');
- s+=`<g id="hero"><g id="heroIn"><g transform="translate(-60 -140)">${hero(D.hero||'princess').replace('<svg ','<svg width="120" height="144" ')}</g></g></g>`;
+ s+=decoLayer();
+ s+=`<g id="hero"><g id="heroIn"><g transform="translate(-60 -140)">${hero(D.hero||'princess').replace('<svg ','<svg width="120" height="144" ')}</g>${D.wear.pet?`<g transform="translate(36 -58)">${petSvg(D.wear.pet,62)}</g>`:''}</g></g>`;
  $('scene').innerHTML=MDEFS+s;
  placeHero(D.at,false);
 };
@@ -323,7 +421,7 @@ const bar=()=>{
  const P=D.hero==='prince';
  $('meMini').innerHTML=hero(D.hero||'princess');
  $('hello').textContent=D.hero?`안녕, ${P?'왕자님':'공주님'}!`:'안녕!';
- $('starN').textContent=wpStars();
+ $('starN').textContent=syncWallet();
 };
 
 /* ---------- choose hero ---------- */
@@ -336,6 +434,7 @@ const showChoose=()=>{
 let tipT=0;
 const tip=(t,ms=3500)=>{$('tip').textContent=t;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').textContent='Where shall we go? 어디로 갈까요?',ms)};
 const go=id=>{
+ if(decor)return;
  const w=WORLDS.find(w=>w.id===id);if(!w)return;
  D.at=id;save();placeHero(id);
  if(!w.open){speak(w.mystery?'It is a secret!':'Coming soon!');tip(w.mystery?'구름 속 비밀 장소예요. 곧 열려요!':`${w.ko}는 곧 열려요!`);return}
@@ -391,9 +490,15 @@ const parent=()=>{
   ${(()=>{const f=faceRec(),has=!!f.img;return `<div class="frow">${has?`<div class="fprev">${hero(D.hero||'princess',{photo:f.img})}</div>`:''}<div class="opts"><button class="opt" data-face="draw" aria-pressed="${!f.on||!has}">그림 얼굴</button>${has?`<button class="opt" data-face="photo" aria-pressed="${!!(f.on&&has)}">사진 얼굴</button>`:''}<label class="opt" for="facefile">${has?'사진 바꾸기':'얼굴 사진 넣기'}</label>${has?'<button class="opt danger" data-face="del">사진 지우기</button>':''}</div></div>`})()}
   <input type="file" id="facefile" accept="image/*" hidden>
   <p class="sub" style="margin-top:10px">사진은 이 기기 안에만 저장되고 인터넷에는 올라가지 않아요.</p></div>
+ <div class="sec"><h3>진짜 보상</h3><p class="sub">아이가 별 100개를 쓰면 받는 보상이에요. 문구를 정해 주세요.</p>
+  <div class="rw"><input id="rwtext" maxlength="40" value="${esc(D.rewardText)}" placeholder="예: 아이스크림 먹기, 놀이터 가기"><button class="opt" data-rwsave="1">저장</button></div>
+  <p class="sub" style="margin-top:12px">지금 별 ${syncWallet()}개 · 받은 보상</p>
+  <ul class="wl">${D.rewards.length?D.rewards.map((r,i)=>`<li><span>${esc(r.t)} · ${esc(r.d)}</span>${r.used?'<em>줬어요</em>':`<button class="opt" data-rwused="${i}">줬어요</button>`}</li>`).join(''):'<li><span>아직 없어요</span></li>'}</ul></div>
+ <div class="sec"><h3>아이가 그린 그림</h3><p class="sub">이 기기 안에만 저장돼요. 지우면 섬에서도 사라져요.</p>
+  <div class="dthumbs">${Object.entries(drawStore()).map(([id,src])=>`<div><img src="${src}" alt="아이 그림"><button class="opt danger" data-ddel="${esc(id)}">지우기</button></div>`).join('')||'<span class="sub">아직 없어요</span>'}</div></div>
  <div class="sec"><h3>놀이 세계</h3><p class="sub">새 세계가 생기면 지도에서 열려요</p>
   <ul class="wl">${WORLDS.map(w=>`<li><span>${w.mystery?'비밀 장소':`${w.name} · ${w.ko}`}</span><em class="${w.open?'':'soon'}">${w.open?'열림':'준비 중'}</em></li>`).join('')}</ul></div>
- <div class="sec"><h3>기록 지우기</h3><p class="sub">별, 스티커, 사용 시간, 캐릭터, 얼굴 사진을 모두 지워요. 되돌릴 수 없어요.</p>
+ <div class="sec"><h3>기록 지우기</h3><p class="sub">별, 스티커, 옷장·섬 아이템, 그림, 보상 기록, 사용 시간, 캐릭터, 얼굴 사진을 모두 지워요. 되돌릴 수 없어요.</p>
   <button class="opt danger" data-wipe="1">모든 기록 지우기</button></div>`;
  const was=$('parent').classList.contains('show');$('parent').classList.add('show');$('rest').classList.remove('show');if(!was)$('pclose').focus();
 };
@@ -425,8 +530,8 @@ document.addEventListener('click',e=>{
  if(d.rate){setVpref({rate:+d.rate});speak(SAMPLE);const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
  if(d.rechoose){D.hero=null;save();closeParent();showChoose();return}
  if(d.wipe){if(!d.arm){d.arm=1;b.textContent='한 번 더 누르면 지워져요';return}
-  try{localStorage.removeItem(KEY);localStorage.removeItem(WP);localStorage.removeItem(FKEY)}catch(e){}
-  Object.assign(D,{hero:null,usage:{},limit:0,extra:{},at:'castle'});closeParent();showChoose();return}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(WP);localStorage.removeItem(FKEY);localStorage.removeItem(DKEY)}catch(e){}
+  Object.assign(D,{hero:null,usage:{},limit:0,extra:{},at:'castle',wallet:null,seen:0,own:{ward:[],deco:[]},wear:{},rewards:[],rewardText:''});closeParent();showChoose();return}
 });
 
 /* ---------- face photo crop (stays on this device) ---------- */
@@ -446,6 +551,198 @@ $('csave').addEventListener('click',()=>{const out=document.createElement('canva
 document.addEventListener('keydown',e=>{const pl=e.target.closest&&e.target.closest('.place');if(pl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(pl.dataset.w)}});
 addEventListener('storage',bar);
 
+/* ---------- items: wardrobe & island decorations ---------- */
+const WARD=[
+ {id:'d-sky',cat:'outfit',ko:'하늘색 옷',en:'a sky blue outfit',c:['#7cc8ff','#c4e6ff']},
+ {id:'d-purple',cat:'outfit',ko:'보라색 옷',en:'a purple outfit',c:['#b48cff','#dccaff']},
+ {id:'d-mint',cat:'outfit',ko:'민트색 옷',en:'a mint green outfit',c:['#5fd6b0','#bff0df']},
+ {id:'d-yellow',cat:'outfit',ko:'노란색 옷',en:'a yellow outfit',c:['#ffd24a','#fff0b0']},
+ {id:'h-flower',cat:'head',ko:'꽃 왕관',en:'a flower crown'},
+ {id:'h-star',cat:'head',ko:'별 왕관',en:'a star crown'},
+ {id:'h-bow',cat:'head',ko:'큰 리본',en:'a big bow'},
+ {id:'b-wing',cat:'back',ko:'요정 날개',en:'fairy wings'},
+ {id:'b-rainbow',cat:'back',ko:'무지개 망토',en:'a rainbow cape'},
+ {id:'p-cat',cat:'pet',ko:'아기 고양이',en:'a baby cat'},
+ {id:'p-bunny',cat:'pet',ko:'아기 토끼',en:'a baby bunny'},
+ {id:'p-chick',cat:'pet',ko:'아기 병아리',en:'a baby chick'},
+];
+const WCATS=[{id:'outfit',ko:'옷'},{id:'head',ko:'머리 장식'},{id:'back',ko:'등 장식'},{id:'pet',ko:'아기 동물'}];
+const DECO=[
+ {id:'flowers',ko:'꽃밭',en:'a flower bed'},{id:'fountain',ko:'분수',en:'a fountain'},{id:'carousel',ko:'회전목마',en:'a merry-go-round'},
+ {id:'balloon',ko:'열기구',en:'a hot air balloon'},{id:'lamp',ko:'별 가로등',en:'a star lamp'},{id:'hearttree',ko:'하트 나무',en:'a heart tree'},
+ {id:'mushhouse',ko:'버섯 집',en:'a mushroom house'},{id:'swing',ko:'그네',en:'a swing'},
+];
+const ITEM=Object.fromEntries([...WARD,...DECO].map(x=>[x.id,x]));
+const IL='#5a3a4a',ist=`stroke="${IL}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`,ist2=`stroke="${IL}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const flower=(x,y,r,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*r).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*r).toFixed(1)}" r="${r*.85}" fill="${c}" ${ist2}/>`).join('')}<circle r="${r*.6}" fill="#ffd24a" ${ist2}/></g>`;
+/* head items, in hero coordinates (head centre 100,92) */
+const headArt=(id,dy=0)=>{
+ if(id==='h-flower')return Array.from({length:7},(_,i)=>flower(60+i*13.3,(44-9*Math.sin(Math.PI*i/6)+dy).toFixed(1),5.5,['#ff8fbf','#fff','#ffd24a','#c9a7ff'][i%4])).join('');
+ if(id==='h-star')return `<path d="M76 ${50+dy}l4-14 20 8 20-8 4 14q-24-6-48 0Z" fill="#ffd24a" ${ist}/><path d="${starPath(100,22+dy,20)}" fill="#ffd24a" ${ist}/><circle cx="100" cy="${24+dy}" r="4" fill="#fff"/>`;
+ if(id==='h-bow')return `<g transform="translate(140 ${46+dy}) rotate(20)"><path d="M0 0-24-14v28zM0 0l24-14v28z" fill="#ff5c9a" ${ist}/><circle r="7" fill="#ff8fbf" ${ist}/></g>`;
+ return '';
+};
+const starPath=(x,y,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;return `${i?'L':'M'}${(x+Math.cos(a)*rr).toFixed(1)} ${(y+Math.sin(a)*rr).toFixed(1)}`}).join('')+'Z';
+const wingArt=()=>`<ellipse cx="58" cy="150" rx="30" ry="44" fill="#dff4ff" ${ist} transform="rotate(-28 58 150)" opacity=".95"/><ellipse cx="142" cy="150" rx="30" ry="44" fill="#dff4ff" ${ist} transform="rotate(28 142 150)" opacity=".95"/><ellipse cx="60" cy="146" rx="14" ry="26" fill="#fff" transform="rotate(-28 60 146)"/><ellipse cx="140" cy="146" rx="14" ry="26" fill="#fff" transform="rotate(28 140 146)"/>`;
+const rbGrad=id=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">${['#ff8fb0','#ffc48a','#fff08a','#a8eea0','#9ed6ff','#c9a7ff'].map((c,i,a)=>`<stop offset="${i/a.length}" stop-color="${c}"/><stop offset="${(i+1)/a.length}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const capePath='M72 148C54 182 52 212 56 226h88c4-14 2-44-16-78Z';
+/* pets: own 60x60 picture */
+const petArt=id=>{
+ const eyes=(y)=>`<circle cx="23" cy="${y}" r="3.2" fill="#3d2233"/><circle cx="37" cy="${y}" r="3.2" fill="#3d2233"/><circle cx="22" cy="${y-1.3}" r="1.2" fill="#fff"/><circle cx="36" cy="${y-1.3}" r="1.2" fill="#fff"/><ellipse cx="17" cy="${y+7}" rx="4" ry="2.4" fill="#ff9fb8" opacity=".8"/><ellipse cx="43" cy="${y+7}" rx="4" ry="2.4" fill="#ff9fb8" opacity=".8"/>`;
+ if(id==='p-cat')return `<path d="M12 26 14 6l14 12ZM48 26 46 6 32 18Z" fill="#ffb46b" ${ist2}/><circle cx="30" cy="34" r="20" fill="#ffb46b" ${ist2}/><ellipse cx="30" cy="41" rx="9" ry="6" fill="#fff1e0"/>${eyes(32)}<path d="M28 38h4l-2 2.5z" fill="#ff5c9a"/>`;
+ if(id==='p-bunny')return `<ellipse cx="22" cy="14" rx="6" ry="15" fill="#fff" ${ist2}/><ellipse cx="38" cy="14" rx="6" ry="15" fill="#fff" ${ist2}/><ellipse cx="22" cy="15" rx="2.5" ry="10" fill="#ffb3cf"/><ellipse cx="38" cy="15" rx="2.5" ry="10" fill="#ffb3cf"/><circle cx="30" cy="38" r="18" fill="#fff" ${ist2}/>${eyes(36)}<ellipse cx="30" cy="42" rx="2.6" ry="2" fill="#ff5c9a"/>`;
+ if(id==='p-chick')return `<path d="M30 14q-4-8 2-10 0 6 2 8" fill="#ffd24a" ${ist2}/><circle cx="30" cy="34" r="20" fill="#ffe066" ${ist2}/><path d="M40 36q10 2 6 10-8-2-6-10z" fill="#ffd24a" ${ist2}/>${eyes(30)}<path d="M26 38h8l-4 5z" fill="#ff8c42" ${ist2}/>`;
+ return '';
+};
+const petSvg=(id,size=60)=>`<svg width="${size}" height="${size}" viewBox="-4 -4 68 68" aria-hidden="true"><g filter="url(#stk3)">${petArt(id)}</g></svg>`;
+/* island decorations: base centre at 0,0 */
+const decoArt=k=>{
+ if(k.startsWith('draw:')){const src=drawData(k.slice(5));return src?`<image href="${src}" x="-60" y="-120" width="120" height="120" preserveAspectRatio="xMidYMax meet"/>`:''}
+ const A={
+  flowers:`<ellipse cy="-6" rx="62" ry="22" fill="#7ed37a" ${ist}/>${[[-38,-10,'#ff8fbf'],[-14,-20,'#fff'],[10,-10,'#ffd24a'],[34,-18,'#c9a7ff'],[-24,2,'#ffd24a'],[22,4,'#ff8fbf'],[46,-4,'#fff'],[0,0,'#c9a7ff']].map(([x,y,c])=>flower(x,y,6,c)).join('')}`,
+  fountain:`<ellipse cy="-8" rx="58" ry="20" fill="#e9e4f5" ${ist}/><ellipse cy="-12" rx="46" ry="12" fill="#9ed6ff"/><rect x="-8" y="-66" width="16" height="56" fill="#e9e4f5" ${ist}/><ellipse cy="-66" rx="26" ry="8" fill="#e9e4f5" ${ist}/><path d="M0-74q-30-20-36 52M0-74q30-20 36 52" stroke="#7fd0f6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0-74v-16" stroke="#7fd0f6" stroke-width="6" stroke-linecap="round"/>${[[-30,-40],[30,-44],[-38,-24],[38,-28]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#bfe9ff"/>`).join('')}`,
+  carousel:`<ellipse cy="-6" rx="60" ry="15" fill="#ffd6e7" ${ist}/>${[-36,-12,12,36].map((x,i)=>`<path d="M${x}-8V-88" stroke="#ffd24a" stroke-width="4"/><rect x="${x-11}" y="${i%2?-48:-36}" width="22" height="14" rx="6" fill="${['#fff','#c9a7ff','#9ed6ff','#fff'][i]}" ${ist2}/><circle cx="${x+9}" cy="${(i%2?-48:-36)-4}" r="6" fill="${['#fff','#c9a7ff','#9ed6ff','#fff'][i]}" ${ist2}/>`).join('')}<path d="M-68-86 0-132 68-86Z" fill="#ff8fbf" ${ist}/><path d="M-48-86 0-132M48-86 0-132M-16-86 0-132M16-86 0-132" stroke="#fff" stroke-width="5"/>${Array.from({length:9},(_,i)=>`<circle cx="${-64+i*16}" cy="-86" r="8" fill="${i%2?'#fff':'#ff8fbf'}" ${ist2}/>`).join('')}<path d="M0-132v-18l14 6-14 6" fill="#ffd24a" ${ist2}/>`,
+  balloon:`<ellipse cy="0" rx="22" ry="6" fill="${IL}" opacity=".12"/><g transform="translate(0 -40)"><path d="M-14-28l4 24M14-28l-4 24" stroke="${IL}" stroke-width="2.5"/><rect x="-14" y="-6" width="28" height="18" rx="4" fill="#c98b55" ${ist}/><path d="M-40-80a40 40 0 1 1 80 0c0 22-26 38-28 52h-24c-2-14-28-30-28-52Z" fill="#ff7aa8" ${ist}/><path d="M-14-118c-10 20-10 64 2 90M14-118c10 20 10 64-2 90" stroke="#fff" stroke-width="7" fill="none"/><path d="M0-120v92" stroke="#ffd24a" stroke-width="7"/></g>`,
+  lamp:`<ellipse rx="16" ry="5" fill="${IL}" opacity=".15"/><rect x="-12" y="-10" width="24" height="10" rx="3" fill="#8a7aa8" ${ist2}/><rect x="-4" y="-100" width="8" height="92" fill="#8a7aa8" ${ist2}/><circle cy="-114" r="26" fill="#fff6b0" opacity=".55"/><path d="${starPath(0,-114,18)}" fill="#ffd24a" ${ist}/>`,
+  hearttree:`<ellipse rx="26" ry="7" fill="${IL}" opacity=".12"/><path d="M-7 0v-44h14V0Z" fill="#b5764a" ${ist2}/><path d="M0-40C-30-60-52-80-40-104-30-122-8-118 0-102 8-118 30-122 40-104 52-80 30-60 0-40Z" fill="#ff8fbf" ${ist}/><path d="M-26-98q6-10 16-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  mushhouse:`<ellipse rx="44" ry="8" fill="${IL}" opacity=".12"/><rect x="-30" y="-56" width="60" height="56" rx="14" fill="#fff6e6" ${ist}/><path d="M-10 0v-24a10 10 0 0 1 20 0V0Z" fill="#c98b55" ${ist2}/><circle cx="16" cy="-38" r="7" fill="#9ed6ff" ${ist2}/><path d="M-56-50Q-54-116 0-118 54-116 56-50Z" fill="#ff5a6a" ${ist}/>${[[-30,-74,9],[0,-96,8],[28,-72,10],[-10,-62,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}`,
+  swing:`<ellipse rx="50" ry="8" fill="${IL}" opacity=".12"/><path d="M-50 0-38-96M-26 0-38-96M50 0 38-96M26 0 38-96M-44-96h88" stroke="#b5764a" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M-16-96v58M16-96v58" stroke="${IL}" stroke-width="2.5"/><rect x="-24" y="-40" width="48" height="10" rx="4" fill="#ff8fbf" ${ist2}/>`,
+ };
+ return A[k]||'';
+};
+const itemIcon=id=>{
+ const it=ITEM[id];if(!it&&!String(id).startsWith('draw:'))return '';
+ if(String(id).startsWith('draw:')||DECO.some(d=>d.id===id))return `<svg viewBox="-75 -145 150 155" aria-hidden="true"><g filter="url(#stk)">${decoArt(id)}</g></svg>`;
+ if(it.cat==='outfit')return `<svg viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#stk3)"><path d="M38 20h24l4 14H34z" fill="${it.c[0]}" ${ist}/><path d="M34 34C26 52 18 70 16 86q34 8 68 0C82 70 74 52 66 34Z" fill="${it.c[0]}" ${ist}/><path d="M18 84${'q5 7 11 0'.repeat(6)}" fill="${it.c[1]}" ${ist2}/><circle cx="32" cy="24" r="8" fill="${it.c[1]}" ${ist2}/><circle cx="68" cy="24" r="8" fill="${it.c[1]}" ${ist2}/></g></svg>`;
+ if(it.cat==='head')return `<svg viewBox="52 -2 96 76" aria-hidden="true"><circle cx="100" cy="92" r="54" fill="#ffe1cf" opacity=".5"/><g filter="url(#stk3)">${headArt(id)}</g></svg>`;
+ if(it.cat==='back')return id==='b-wing'?`<svg viewBox="18 96 164 110" aria-hidden="true"><g filter="url(#stk3)">${wingArt()}</g></svg>`:`<svg viewBox="40 140 120 92" aria-hidden="true"><defs>${rbGrad('rbi')}</defs><g filter="url(#stk3)"><path d="${capePath}" fill="url(#rbi)" ${ist}/></g></svg>`;
+ if(it.cat==='pet')return petSvg(id,'100%').replace('width="100%" height="100%"','');
+ return '';
+};
+/* drawings made by the child: kept on this device */
+const DKEY='magic-draw-v1';
+const drawStore=()=>{try{return JSON.parse(localStorage.getItem(DKEY)||'{}')}catch(e){return {}}};
+const drawData=id=>drawStore()[id]||null;
+/* ---------- star wallet ---------- */
+D.own=D.own||{ward:[],deco:[]};D.wear=D.wear||{};D.rewards=D.rewards||[];D.rewardText=D.rewardText||'';
+/* Stars are earned in Word Picnic; the wallet keeps its own count so a reset there never takes stars away. */
+const syncWallet=()=>{const e=wpStars();if(D.wallet==null){D.wallet=e;D.seen=e}else if(e>D.seen){D.wallet+=e-D.seen;D.seen=e}else if(e<D.seen){D.seen=e}save();return D.wallet};
+const spend=n=>{syncWallet();if(D.wallet<n)return false;D.wallet-=n;save();bar();return true};
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const STARI=`<svg viewBox="0 0 40 40" width="22" height="22" aria-hidden="true"><use href="#star"/></svg>`;
+const costTag=n=>`<span class="cost">${STARI}${n}</span>`;
+const PRICE={chest:10,draw:20,reward:100};
+const showO=id=>$(id).classList.add('show'),hideO=id=>$(id).classList.remove('show');
+
+/* ---------- star shop ---------- */
+const chestSvg=(open)=>`<svg viewBox="0 0 200 170" aria-hidden="true"><g filter="url(#stk)">${open?`<path d="M30 74Q30 18 100 12q70 6 70 62Z" fill="#f0b46e" stroke="${IL}" stroke-width="3.5" transform="translate(0 -26) rotate(-8 30 74)"/><rect x="30" y="80" width="140" height="70" rx="10" fill="#c98b55" ${ist}/><ellipse cx="100" cy="82" rx="66" ry="10" fill="#6b3f22"/>`:`<rect x="30" y="80" width="140" height="70" rx="10" fill="#c98b55" ${ist}/><path d="M30 84Q30 40 100 36q70 4 70 48Z" fill="#e0a15c" ${ist}/><rect x="88" y="72" width="24" height="28" rx="5" fill="#ffd24a" ${ist}/><circle cx="100" cy="86" r="4" fill="${IL}"/>`}<path d="M30 112h140M58 80v70M142 80v70" stroke="#ffd24a" stroke-width="6"/></g></svg>`;
+let rwAsk=false;
+const shop=()=>{
+ const w=syncWallet(),need=n=>w<n?`<small class="need">별이 ${n-w}개 더 필요해요</small>`:'';
+ const card=(k,icon,title,desc)=>`<div class="scard">${icon}<b>${title}</b>${costTag(PRICE[k])}<p>${desc}</p>${k==='reward'&&rwAsk?`<p class="ask">정말 별 100개를 쓸까요?</p><div class="row2"><button class="sbtn" data-buy="reward-yes">네, 받을래요</button><button class="sbtn alt" data-buy="reward-no">아니요</button></div>`:`<button class="sbtn" data-buy="${k}" ${w<PRICE[k]||(k==='reward'&&!D.rewardText)?'disabled':''}>${k==='chest'?'열기':k==='draw'?'그리기':'받기'}</button>`}${k==='reward'&&!D.rewardText?'<small class="need">어른 화면에서 보상을 먼저 정해 주세요</small>':need(PRICE[k])}</div>`;
+ $('shopBody').innerHTML=`<h2>별 가게</h2><p class="wallet">${STARI} 지금 별 <b>${w}</b>개 있어요</p>
+ <div class="sgrid">${card('chest',chestSvg(false),'보물상자','옷장 옷이나 섬 꾸미기 아이템이 랜덤으로 나와요')}
+ ${card('draw',`<svg viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#stk3)"><rect x="18" y="16" width="64" height="70" rx="8" fill="#fff" ${ist}/><path d="M30 64q10-22 20-6t20-14" stroke="#ff7aa8" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="36" cy="36" r="8" fill="#ffd24a"/><path d="M66 80 88 40l8 4-22 40-10 4Z" fill="#7cc8ff" ${ist2}/></g></svg>`,'내 그림 아이템','직접 그린 그림이 섬 꾸미기 아이템이 돼요')}
+ ${card('reward',`<svg viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#stk3)"><path d="M14 30h72v14a8 8 0 0 0 0 16v14H14V60a8 8 0 0 0 0-16Z" fill="#ff8fbf" ${ist}/><path d="M38 32v40" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/><path d="${starPath(62,52,12)}" fill="#ffd24a" ${ist2}/></g></svg>`,'진짜 보상',D.rewardText?`"${esc(D.rewardText)}"`:'어른이 정한 진짜 선물이에요')}</div>
+ <p class="how"><b>별 모으는 법</b> Word Picnic에서 처음 눌러 맞히면 별 1개, 한 판(5문제)이면 최대 5개를 받아요.</p>
+ <button class="sbtn alt" data-close="shop">닫기</button>`;
+ showO('shop');
+};
+
+/* ---------- treasure chest ---------- */
+const pickPrize=()=>{const left=WARD.filter(x=>!D.own.ward.includes(x.id));if(left.length&&Math.random()<.5)return left[Math.random()*left.length|0].id;return DECO[Math.random()*DECO.length|0].id};
+const openChest=()=>{
+ if(!spend(PRICE.chest))return;
+ const id=pickPrize(),it=ITEM[id],isW=WARD.some(x=>x.id===id);
+ if(isW){D.own.ward.push(id);D.wear[it.cat]=id}else D.own.deco.push({u:uid(),k:id,x:null,y:null});save();
+ hideO('shop');
+ $('prizeBody').innerHTML=`<div class="chest shake">${chestSvg(false)}</div><p class="small">두근두근…</p>`;showO('prize');
+ const reveal=()=>{$('prizeBody').innerHTML=`<div class="chest open">${chestSvg(true)}<div class="pop">${itemIcon(id)}</div></div><h2>${it.ko}!</h2><p>${isW?'옷장에 넣고 바로 입혀 줬어요.':'섬 꾸미기에 넣었어요.'}</p><div class="row2"><button class="sbtn" data-open="${isW?'ward':'decor'}">${isW?'옷장 보기':'섬에 놓기'}</button><button class="sbtn alt" data-close="prize">좋아요</button></div>`;speak(`You got ${it.en}!`);bar();drawMap()};
+ setTimeout(reveal,matchMedia('(prefers-reduced-motion:reduce)').matches?0:1100);
+};
+
+/* ---------- wardrobe ---------- */
+const wardrobe=()=>{
+ const W=D.wear;
+ $('wardBody').innerHTML=`<h2>마법 옷장</h2><p>보물상자에서 나온 옷과 장식을 골라 입혀요</p>
+ <div class="wgrid"><div class="wprev">${hero(D.hero||'princess')}${W.pet?`<div class="wpet">${petSvg(W.pet,80)}</div>`:''}</div>
+ <div>${WCATS.map(c=>{const own=WARD.filter(x=>x.cat===c.id&&D.own.ward.includes(x.id)),lock=WARD.filter(x=>x.cat===c.id).length-own.length;
+  return `<h3>${c.ko}</h3><div class="witems"><button class="witem none" data-wear="${c.id}:" aria-pressed="${!W[c.id]}">없음</button>${own.map(x=>`<button class="witem" data-wear="${c.id}:${x.id}" aria-pressed="${W[c.id]===x.id}" aria-label="${x.ko}">${itemIcon(x.id)}<span>${x.ko}</span></button>`).join('')}${Array.from({length:lock},()=>`<div class="witem locked" title="보물상자에서 나와요">?</div>`).join('')}</div>`}).join('')}</div></div>
+ <button class="sbtn" data-close="ward">다 입었어요</button>`;
+ showO('ward');
+};
+
+/* ---------- island decorating ---------- */
+let decor=false;
+const decoLayer=()=>D.own.deco.filter(d=>d.x!=null).map(d=>`<g class="deco" data-u="${d.u}" transform="translate(${d.x} ${d.y}) scale(.8)"><g filter="url(#mstk)">${decoArt(d.k)}</g>${decor?`<g class="dx" data-dx="${d.u}" transform="translate(58 -128)"><circle r="20" fill="#ff5a5f" stroke="#fff" stroke-width="4"/><path d="M-7-7l14 14M7-7l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:''}</g>`).join('');
+const tray=()=>{const un=D.own.deco.filter(d=>d.x==null);
+ $('trayItems').innerHTML=un.length?un.map(d=>`<button class="titem" data-place="${d.u}" aria-label="${d.k.startsWith('draw:')?'내 그림':ITEM[d.k].ko}">${itemIcon(d.k)}<span>${d.k.startsWith('draw:')?'내 그림':ITEM[d.k].ko}</span></button>`).join(''):`<p class="tempty">${D.own.deco.length?'모든 아이템을 섬에 놓았어요. ×를 누르면 다시 넣을 수 있어요.':'보물상자를 열거나 그림을 그리면 아이템이 생겨요.'}</p>`};
+const setDecor=on=>{decor=on;document.body.classList.toggle('decor',on);drawMap();if(on){tray();tip('아이템을 눌러 섬에 놓고, 끌어서 옮겨요',6000)}};
+const svgPt=(e)=>{const sv=$('scene'),p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())};
+{let dr=null;
+ $('scene').addEventListener('pointerdown',e=>{if(!decor||e.target.closest('.dx'))return;const g=e.target.closest('.deco');if(!g)return;const d=D.own.deco.find(x=>x.u===g.dataset.u);if(!d)return;const p=svgPt(e);dr={g,d,dx:p.x-d.x,dy:p.y-d.y};g.setPointerCapture(e.pointerId);e.preventDefault()});
+ $('scene').addEventListener('pointermove',e=>{if(!dr)return;const p=svgPt(e);dr.d.x=Math.round(Math.min(1010,Math.max(270,p.x-dr.dx)));dr.d.y=Math.round(Math.min(700,Math.max(130,p.y-dr.dy)));dr.g.setAttribute('transform',`translate(${dr.d.x} ${dr.d.y}) scale(.8)`)});
+ const end=()=>{if(dr){save();dr=null}};$('scene').addEventListener('pointerup',end);$('scene').addEventListener('pointercancel',end);}
+
+/* ---------- drawing ---------- */
+const DCOL=['#3d2233','#ef3e43','#ff8c42','#ffd24a','#3fbf5a','#3a9fe8','#8e5bd6','#ff8fc0','#9a5b2e','#ffffff'];
+const DR={c:DCOL[1],s:14,erase:false,undo:[],dirty:false};
+const dctx=()=>$('dc').getContext('2d');
+const drawTools=()=>{$('dcols').innerHTML=DCOL.map(c=>`<button class="sw" style="background:${c}" data-col="${c}" aria-label="색" aria-pressed="${!DR.erase&&DR.c===c}"></button>`).join('');
+ $('dsizes').innerHTML=[6,14,28].map(s=>`<button class="sz" data-size="${s}" aria-pressed="${DR.s===s}"><i style="width:${s}px;height:${s}px"></i></button>`).join('')+`<button class="sz txt" data-erase="1" aria-pressed="${DR.erase}">지우개</button>`};
+const openDraw=()=>{syncWallet();if(D.wallet<PRICE.draw)return;hideO('shop');const c=$('dc');dctx().clearRect(0,0,c.width,c.height);Object.assign(DR,{undo:[],dirty:false,erase:false});$('dmsg').textContent='';drawTools();showO('draw')};
+{let on=false,last=null;const c=$('dc');
+ const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ const line=(a,b)=>{const x=dctx();x.globalCompositeOperation=DR.erase?'destination-out':'source-over';x.strokeStyle=DR.c;x.lineWidth=DR.s*1.5;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()};
+ c.addEventListener('pointerdown',e=>{on=true;c.setPointerCapture(e.pointerId);DR.undo.push(dctx().getImageData(0,0,c.width,c.height));if(DR.undo.length>15)DR.undo.shift();last=pos(e);line(last,last);DR.dirty=true});
+ c.addEventListener('pointermove',e=>{if(!on)return;const p=pos(e);line(last,p);last=p});
+ ['pointerup','pointercancel'].forEach(ev=>c.addEventListener(ev,()=>on=false));}
+const finishDraw=()=>{
+ const c=$('dc'),x=dctx(),{data,width:W,height:H}=x.getImageData(0,0,c.width,c.height);let a=W,b=H,cc=-1,d=-1;
+ for(let y=0;y<H;y+=2)for(let i=0;i<W;i+=2)if(data[(y*W+i)*4+3]>10){if(i<a)a=i;if(i>cc)cc=i;if(y<b)b=y;if(y>d)d=y}
+ if(cc<0){$('dmsg').textContent='먼저 그림을 그려 주세요!';return}
+ a=Math.max(0,a-12);b=Math.max(0,b-12);cc=Math.min(W,cc+12);d=Math.min(H,d+12);
+ const w=cc-a,h=d-b,k=Math.min(1,300/Math.max(w,h)),o=document.createElement('canvas');o.width=Math.round(w*k);o.height=Math.round(h*k);o.getContext('2d').drawImage(c,a,b,w,h,0,0,o.width,o.height);
+ const id='d'+Date.now().toString(36),st=drawStore();st[id]=o.toDataURL('image/png');
+ try{localStorage.setItem(DKEY,JSON.stringify(st))}catch(e){$('dmsg').textContent='저장 공간이 부족해요. 어른 화면에서 오래된 그림을 지워 주세요.';return}
+ if(!spend(PRICE.draw)){$('dmsg').textContent='별이 부족해요.';return}
+ D.own.deco.push({u:uid(),k:'draw:'+id,x:null,y:null});save();hideO('draw');
+ $('prizeBody').innerHTML=`<div class="chest open"><div class="pop solo">${itemIcon('draw:'+id)}</div></div><h2>멋진 그림이에요!</h2><p>섬 꾸미기에 넣었어요.</p><div class="row2"><button class="sbtn" data-open="decor">섬에 놓기</button><button class="sbtn alt" data-close="prize">좋아요</button></div>`;showO('prize');speak('Wow! What a beautiful picture!');
+};
+
+/* ---------- real reward ---------- */
+const claimReward=()=>{
+ if(!D.rewardText||!spend(PRICE.reward))return;rwAsk=false;
+ const d=new Date(),ds=`${d.getMonth()+1}월 ${d.getDate()}일`;D.rewards.unshift({t:D.rewardText,d:ds,used:false});save();hideO('shop');
+ $('prizeBody').innerHTML=`<div class="ticket"><small>진짜 보상 쿠폰</small><b>${esc(D.rewardText)}</b><span>${ds} · 별 100개</span></div><h2>축하해요!</h2><p>이 화면을 어른에게 보여 주세요.</p><button class="sbtn" data-close="prize">좋아요</button>`;showO('prize');speak('Hooray! You got a special reward!');
+};
+
+/* ---------- clicks for this part ---------- */
+document.addEventListener('click',e=>{
+ const dx=e.target.closest('.dx');if(dx&&decor){const d=D.own.deco.find(x=>x.u===dx.dataset.dx);if(d){d.x=d.y=null;save();drawMap();tray()}return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.open){['prize','shop','ward'].forEach(hideO);if(d.open==='shop')shop();if(d.open==='ward')wardrobe();if(d.open==='decor')setDecor(true);return}
+ if(d.close){hideO(d.close);if(d.close==='shop')rwAsk=false;return}
+ if(b.id==='starBtn'){shop();return}
+ if(d.buy==='chest'){openChest();return}
+ if(d.buy==='draw'){openDraw();return}
+ if(d.buy==='reward'){rwAsk=true;shop();return}
+ if(d.buy==='reward-no'){rwAsk=false;shop();return}
+ if(d.buy==='reward-yes'){claimReward();return}
+ if(d.wear!=null){const [c,id]=d.wear.split(':');if(id)D.wear[c]=id;else delete D.wear[c];save();wardrobe();bar();drawMap();if(id)speak(ITEM[id].en.replace(/^an? /,''));return}
+ if(d.place){const it=D.own.deco.find(x=>x.u===d.place);if(it){const vb=$('scene').viewBox.baseVal;it.x=Math.round(Math.min(960,Math.max(320,vb.x+vb.width/2+(Math.random()-.5)*160)));it.y=Math.round(Math.min(640,Math.max(200,vb.y+vb.height/2+60+(Math.random()-.5)*100)));save();drawMap();tray()}return}
+ if(b.id==='decorDone'){setDecor(false);return}
+ if(d.col){DR.c=d.col;DR.erase=false;drawTools();return}
+ if(d.size){DR.s=+d.size;drawTools();return}
+ if(d.erase){DR.erase=!DR.erase;drawTools();return}
+ if(b.id==='dundo'){const u=DR.undo.pop();if(u)dctx().putImageData(u,0,0);return}
+ if(b.id==='dclear'){const c=$('dc');DR.undo.push(dctx().getImageData(0,0,c.width,c.height));dctx().clearRect(0,0,c.width,c.height);return}
+ if(b.id==='ddone'){finishDraw();return}
+ if(b.id==='dcancel'){hideO('draw');return}
+ if(d.rwsave){D.rewardText=($('rwtext').value||'').trim().slice(0,40);save();const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
+ if(d.rwused!=null){const r=D.rewards[+d.rwused];if(r){r.used=true;save()}const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
+ if(d.ddel){const st=drawStore();delete st[d.ddel];try{localStorage.setItem(DKEY,JSON.stringify(st))}catch(e){}D.own.deco=D.own.deco.filter(x=>x.k!=='draw:'+d.ddel);save();const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
+});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 bar();drawMap();fit();
 if(!D.hero)showChoose();
