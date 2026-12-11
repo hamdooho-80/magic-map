@@ -94,6 +94,14 @@ button:focus-visible,.place:focus-visible{outline:4px solid var(--gold);outline-
 .wl li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #1d2b5315;padding-bottom:8px}
 .wl em{font-style:normal;font-size:14px;padding:2px 10px;border-radius:10px;background:#e0f5e7;white-space:nowrap}
 .wl em.soon{background:#eee}
+.vlist{display:grid;gap:8px;max-height:320px;overflow:auto}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:2px solid #1d2b5322;background:#fff;border-radius:14px;padding:8px 12px;min-height:52px}
+.vrow span{display:grid}
+.vrow b{font-size:16px;overflow-wrap:anywhere}
+.vrow small{font-size:13px;opacity:.7}
+.vrow i{font-style:normal;font-size:14px;white-space:nowrap;background:#eaf6fd;border-radius:10px;padding:4px 10px}
+.vrow[aria-pressed=true]{border-color:var(--ink)}
+.vrow[aria-pressed=true] i{background:var(--ink);color:#fff}
 .danger{border-color:var(--coral);color:var(--coral)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){.hi span{display:none}.me{width:40px;height:48px}.pick b{font-size:20px}}
@@ -264,14 +272,17 @@ const ro=new ResizeObserver(fit);ro.observe($('map'));
 
 /* ---------- speech & sound ---------- */
 let voice=null;
-const pickVoice=()=>{try{const en=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang));voice=en.find(v=>/en[-_]US/i.test(v.lang)&&v.localService)||en.find(v=>/en[-_]US/i.test(v.lang))||en[0]||null}catch(e){}};
+const VKEY='magic-voice-v1';
+const vpref=()=>{try{return JSON.parse(localStorage.getItem(VKEY)||'{}')}catch(e){return {}}};
+const enVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang))}catch(e){return []}};
+const pickVoice=()=>{try{const en=enVoices(),p=vpref();voice=(p.uri&&en.find(v=>v.voiceURI===p.uri))||en.find(v=>/en[-_]US/i.test(v.lang)&&v.localService)||en.find(v=>/en[-_]US/i.test(v.lang))||en[0]||null}catch(e){}};
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
 let sayT=0,chkT=0,warned=false;
 const noSound=()=>{if(warned)return;warned=true;soundHint()};
 /* Android Chrome drops an utterance spoken right after cancel(): cancel only when busy, then wait a moment. */
 const speak=(t,rate=.8)=>{try{
  const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance){noSound();return}
- if(!voice)pickVoice();
+ pickVoice();const pr=vpref().rate;if(pr)rate=rate*pr/.85;
  const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.1;u.volume=1;
   let started=false;u.onstart=()=>{started=true};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')noSound()};
   try{ss.resume()}catch(e){}ss.speak(u);
@@ -318,6 +329,18 @@ setInterval(()=>{if(document.visibilityState!=='visible'||$('parent').classList.
 /* ---------- grown-up panel ---------- */
 const mins=s=>`${Math.round(s/60)}분`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REG={US:'미국',GB:'영국',AU:'호주',IN:'인도',CA:'캐나다',IE:'아일랜드',NZ:'뉴질랜드',ZA:'남아공',NG:'나이지리아',SG:'싱가포르',PH:'필리핀'};
+const SAMPLE='Hello! I am your magic helper. Apple, banana, cat!';
+let VL=[];
+const vrows=()=>{
+ VL=enVoices().sort((a,b)=>(/US/i.test(b.lang)-/US/i.test(a.lang))||(b.localService-a.localService));
+ const cur=vpref().uri||'';
+ const row=(i,title,sub,on)=>`<button class="vrow" data-vi="${i}" aria-pressed="${on}"><span><b>${title}</b><small>${sub}</small></span><i>${on?'선택됨':'듣기'}</i></button>`;
+ if(!VL.length)return '<p class="sub">목소리를 불러오는 중이에요. 잠시 후 다시 열어 주세요.</p>';
+ return row(-1,'자동 (추천)','폰의 기본 미국 영어 목소리',!cur||!VL.some(v=>v.voiceURI===cur))+VL.map((v,i)=>{const r=(v.lang.split(/[-_]/)[1]||'').toUpperCase();return row(i,esc(v.name),`${REG[r]||esc(v.lang)} 영어${v.localService?'':' · 인터넷 필요'}`,v.voiceURI===cur)}).join('');
+};
+const setVpref=o=>{try{localStorage.setItem(VKEY,JSON.stringify(Object.assign(vpref(),o)))}catch(e){}};
+try{speechSynthesis.addEventListener('voiceschanged',()=>{if($('parent').classList.contains('show')&&!VL.length)parent()})}catch(e){}
 const parent=()=>{
  const wp=load(WP),got=(wp.got||[]),days=[];
  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({k:dkey(d),n:'일월화수목금토'[d.getDay()],t:i===0})}
@@ -332,13 +355,18 @@ const parent=()=>{
  <div class="sec"><h3>배운 단어</h3><p class="sub">Word Picnic에서 한 번 이상 맞힌 단어예요</p>
   <div class="big">${got.length}<small> / 36 단어 · 별 ${wp.stars||0}개</small></div>
   <div class="words">${got.length?got.map(w=>`<span>${esc(w)}</span>`).join(''):'<span>아직 없어요</span>'}</div></div>
+ <div class="sec"><h3>목소리</h3><p class="sub">단어를 읽어주는 영어 목소리예요. 누르면 들어볼 수 있어요.</p>
+  <div class="vlist">${vrows()}</div>
+  <p class="sub" style="margin:14px 0 8px">빠르기</p>
+  <div class="opts">${[[.7,'천천히'],[.85,'보통'],[1,'빠르게']].map(([r,n])=>`<button class="opt" data-rate="${r}" aria-pressed="${(vpref().rate||.85)===r}">${n}</button>`).join('')}</div>
+  <p class="sub" style="margin-top:14px">원하는 목소리가 없으면 폰 설정 → 텍스트 음성 변환 → Google 엔진 톱니바퀴 → 음성 데이터 설치 → English (United States)에서 목소리를 바꿔 주세요. 바꾼 뒤 앱을 껐다 켜면 적용돼요.</p></div>
  <div class="sec"><h3>캐릭터</h3><p class="sub">아이가 고른 배달부예요</p>
   <div class="opts"><button class="opt" data-sethero="princess" aria-pressed="${D.hero==='princess'}">공주</button><button class="opt" data-sethero="prince" aria-pressed="${D.hero==='prince'}">왕자</button><button class="opt" data-rechoose="1">아이가 다시 고르게 하기</button></div></div>
  <div class="sec"><h3>놀이 세계</h3><p class="sub">새 세계가 생기면 지도에서 열려요</p>
   <ul class="wl">${WORLDS.map(w=>`<li><span>${w.mystery?'비밀 장소':`${w.name} · ${w.ko}`}</span><em class="${w.open?'':'soon'}">${w.open?'열림':'준비 중'}</em></li>`).join('')}</ul></div>
  <div class="sec"><h3>기록 지우기</h3><p class="sub">별, 스티커, 사용 시간, 캐릭터를 모두 지워요. 되돌릴 수 없어요.</p>
   <button class="opt danger" data-wipe="1">모든 기록 지우기</button></div>`;
- $('parent').classList.add('show');$('rest').classList.remove('show');$('pclose').focus();
+ const was=$('parent').classList.contains('show');$('parent').classList.add('show');$('rest').classList.remove('show');if(!was)$('pclose').focus();
 };
 const closeParent=()=>{$('parent').classList.remove('show');bar();drawMap();checkRest()};
 
@@ -363,6 +391,8 @@ document.addEventListener('click',e=>{
  if(d.limit!=null){D.limit=+d.limit;save();parent();return}
  if(d.extra){const k=today();D.extra={[k]:(D.extra[k]||0)+600};save();parent();return}
  if(d.sethero){D.hero=d.sethero;save();parent();return}
+ if(d.vi!=null){const i=+d.vi;setVpref({uri:i<0?'':VL[i].voiceURI});speak(SAMPLE);const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
+ if(d.rate){setVpref({rate:+d.rate});speak(SAMPLE);const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
  if(d.rechoose){D.hero=null;save();closeParent();showChoose();return}
  if(d.wipe){if(!d.arm){d.arm=1;b.textContent='한 번 더 누르면 지워져요';return}
   try{localStorage.removeItem(KEY);localStorage.removeItem(WP)}catch(e){}

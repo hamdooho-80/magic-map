@@ -1,5 +1,5 @@
 // Offline support: keeps the app files on the tablet so it opens without internet.
-const CACHE = 'magic-map-v2';
+const CACHE = 'magic-map-v3';
 const FILES = ['./', './index.html', './worlds/word-picnic.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
