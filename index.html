@@ -46,7 +46,7 @@ button:focus-visible,.place:focus-visible{outline:4px solid var(--gold);outline-
 #hero{transition:transform .7s cubic-bezier(.45,-.2,.4,1.2)}
 #heroIn{animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:8px 16px;box-shadow:0 4px 0 var(--ink);font-weight:600;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);text-align:center;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:8px 16px;box-shadow:0 4px 0 var(--ink);font-weight:600;max-width:calc(100% - 32px)}
 .full{position:fixed;inset:0;z-index:10;display:none}
 .full.show{display:grid}
 #world{grid-template-rows:auto minmax(0,1fr);background:var(--ink)}
@@ -264,9 +264,22 @@ const ro=new ResizeObserver(fit);ro.observe($('map'));
 
 /* ---------- speech & sound ---------- */
 let voice=null;
-const pickVoice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));voice=v.find(v=>/en-US/i.test(v.lang))||v[0]||null}catch(e){}};
-try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}};
+const pickVoice=()=>{try{const en=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang));voice=en.find(v=>/en[-_]US/i.test(v.lang)&&v.localService)||en.find(v=>/en[-_]US/i.test(v.lang))||en[0]||null}catch(e){}};
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+let sayT=0,chkT=0,warned=false;
+const noSound=()=>{if(warned)return;warned=true;soundHint()};
+/* Android Chrome drops an utterance spoken right after cancel(): cancel only when busy, then wait a moment. */
+const speak=(t,rate=.8)=>{try{
+ const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance){noSound();return}
+ if(!voice)pickVoice();
+ const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.1;u.volume=1;
+  let started=false;u.onstart=()=>{started=true};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')noSound()};
+  try{ss.resume()}catch(e){}ss.speak(u);
+  clearTimeout(chkT);chkT=setTimeout(()=>{if(!started&&!ss.speaking)noSound()},3000)};
+ clearTimeout(sayT);
+ if(ss.speaking||ss.pending){ss.cancel();sayT=setTimeout(go,150)}else go();
+}catch(e){noSound()}};
+const soundHint=()=>tip('소리가 안 나요? 미디어 볼륨과 설정의 텍스트 음성 변환(Google, 영어)을 확인해 주세요',7000);
 
 /* ---------- top bar ---------- */
 const wpStars=()=>load(WP).stars||0;
@@ -285,7 +298,7 @@ const showChoose=()=>{
 
 /* ---------- worlds ---------- */
 let tipT=0;
-const tip=t=>{$('tip').textContent=t;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').textContent='Where shall we go? 어디로 갈까요?',3500)};
+const tip=(t,ms=3500)=>{$('tip').textContent=t;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').textContent='Where shall we go? 어디로 갈까요?',ms)};
 const go=id=>{
  const w=WORLDS.find(w=>w.id===id);if(!w)return;
  D.at=id;save();placeHero(id);

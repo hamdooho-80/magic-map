@@ -84,6 +84,8 @@ footer b{white-space:nowrap;font-size:16px}
 .row svg{width:56px;height:56px}
 .big{background:var(--green);color:#fff;border:4px solid var(--ink);border-radius:20px;font-size:24px;font-weight:700;padding:10px 28px;box-shadow:0 5px 0 var(--ink);min-height:56px;margin:4px}
 .big.alt{background:var(--card);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:10px 16px;font-size:15px;max-width:calc(100% - 32px);text-align:center;z-index:7;display:none;box-shadow:0 6px 18px #0004}
+.toast.show{display:block}
 .fly{position:fixed;width:44px;height:44px;pointer-events:none;z-index:6;transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .7s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){.chip{padding:4px 9px;font-size:15px}.prompt{padding-right:14px}.say{width:56px;height:56px}.learn{grid-template-columns:repeat(2,minmax(0,1fr))}footer b{display:none}}
@@ -104,6 +106,7 @@ footer b{white-space:nowrap;font-size:16px}
   <div class="shelf" id="shelf" aria-label="모은 스티커"></div>
   <button class="reset" id="reset">처음부터</button>
 </footer>
+<div class="toast" id="toast" role="status"></div>
 <div class="over" id="over"><div class="box" id="box"></div></div>
 <svg width="0" height="0" style="position:absolute"><defs>
   <filter id="stk4" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d"/><feOffset in="d" dy="2.5" result="o"/><feFlood flood-color="#5a3a4a" flood-opacity=".2"/><feComposite in2="o" operator="in" result="sh"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -154,9 +157,22 @@ const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 let voice=null;
-const pickVoice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));voice=v.find(v=>/en-US/i.test(v.lang)&&/Samantha|Google|Female|Aria|Jenny/i.test(v.name))||v.find(v=>/en-US/i.test(v.lang))||v[0]||null}catch(e){}};
-try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-const speak=(t,rate=.8)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}};
+const pickVoice=()=>{try{const en=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang));voice=en.find(v=>/en[-_]US/i.test(v.lang)&&v.localService)||en.find(v=>/en[-_]US/i.test(v.lang))||en[0]||null}catch(e){}};
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+let sayT=0,chkT=0,warned=false;
+const noSound=()=>{if(warned)return;warned=true;soundHint()};
+/* Android Chrome drops an utterance spoken right after cancel(): cancel only when busy, then wait a moment. */
+const speak=(t,rate=.8)=>{try{
+ const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance){noSound();return}
+ if(!voice)pickVoice();
+ const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.1;u.volume=1;
+  let started=false;u.onstart=()=>{started=true};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')noSound()};
+  try{ss.resume()}catch(e){}ss.speak(u);
+  clearTimeout(chkT);chkT=setTimeout(()=>{if(!started&&!ss.speaking)noSound()},3000)};
+ clearTimeout(sayT);
+ if(ss.speaking||ss.pending){ss.cancel();sayT=setTimeout(go,150)}else go();
+}catch(e){noSound()}};
+const soundHint=()=>{const t=document.getElementById('toast');t.textContent='소리가 안 나요? 미디어 볼륨과 설정의 텍스트 음성 변환(Google, 영어)을 확인해 주세요';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),7000)};
 let ac=null;
 const tone=(notes,type='sine')=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;notes.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(.25,t0+t+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+t+d);o.connect(g).connect(ac.destination);o.start(t0+t);o.stop(t0+t+d+.05)})}catch(e){}};
 const yay=()=>tone([[660,0,.15],[880,.12,.15],[1320,.24,.3]],'triangle');
