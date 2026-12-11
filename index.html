@@ -95,11 +95,11 @@ button:focus-visible,.place:focus-visible{outline:4px solid var(--gold);outline-
 .wl em{font-style:normal;font-size:14px;padding:2px 10px;border-radius:10px;background:#e0f5e7;white-space:nowrap}
 .wl em.soon{background:#eee}
 .vlist{display:grid;gap:8px;max-height:320px;overflow:auto}
-.vrow{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:2px solid #1d2b5322;background:#fff;border-radius:14px;padding:8px 12px;min-height:52px}
-.vrow span{display:grid}
+.vrow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:2px solid #1d2b5322;background:#fff;border-radius:14px;padding:8px 12px;min-height:52px}
+.vrow span{display:grid;min-width:0;flex:1}
 .vrow b{font-size:16px;overflow-wrap:anywhere}
 .vrow small{font-size:13px;opacity:.7}
-.vrow i{font-style:normal;font-size:14px;white-space:nowrap;background:#eaf6fd;border-radius:10px;padding:4px 10px}
+.vrow i{flex:none;font-style:normal;font-size:14px;white-space:nowrap;background:#eaf6fd;border-radius:10px;padding:4px 14px;letter-spacing:.5px}
 .vrow[aria-pressed=true]{border-color:var(--ink)}
 .vrow[aria-pressed=true] i{background:var(--ink);color:#fff}
 .frow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -264,6 +264,7 @@ body:not(.decor) .deco{pointer-events:none}
   <pattern id="check" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff"/><rect width="12" height="12" fill="#ff5a5f"/><rect x="12" y="12" width="12" height="12" fill="#ff5a5f"/></pattern>
 </defs></svg>
 
+<script src="voice/ai.js"></script>
 <script>
 {
 const O='#1d2b53',sw=`stroke="${O}" stroke-width="3" stroke-linejoin="round"`;
@@ -403,7 +404,8 @@ try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catc
 let sayT=0,chkT=0,warned=false;
 const noSound=()=>{if(warned)return;warned=true;soundHint()};
 /* Android Chrome drops an utterance spoken right after cancel(): cancel only when busy, then wait a moment. */
-const speak=(t,rate=.8)=>{try{
+const ttsSpeak=(t,rate=.8)=>{try{
+ window.aiVoice&&aiVoice.stop();
  const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance){noSound();return}
  pickVoice();const pr=vpref().rate;if(pr)rate=rate*pr/.85;
  const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.1;u.volume=1;
@@ -413,6 +415,11 @@ const speak=(t,rate=.8)=>{try{
  clearTimeout(sayT);
  if(ss.speaking||ss.pending){ss.cancel();sayT=setTimeout(go,150)}else go();
 }catch(e){noSound()}};
+/* AI voice first (natural pre-recorded clips); the device voice reads anything without a clip. */
+const aiOn=()=>{const u=vpref().uri;return !u||u==='ai'};
+const speak=(t,rate=.8)=>{
+ if(aiOn()&&window.aiVoice&&aiVoice.play(t,(vpref().rate||.85)/.85,()=>ttsSpeak(t,rate))){clearTimeout(sayT);try{const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel()}catch(e){}return}
+ ttsSpeak(t,rate)};
 const soundHint=()=>tip('소리가 안 나요? 미디어 볼륨과 설정의 텍스트 음성 변환(Google, 영어)을 확인해 주세요',7000);
 
 /* ---------- top bar ---------- */
@@ -460,8 +467,9 @@ const vrows=()=>{
  VL=enVoices().sort((a,b)=>(/US/i.test(b.lang)-/US/i.test(a.lang))||(b.localService-a.localService));
  const cur=vpref().uri||'';
  const row=(i,title,sub,on)=>`<button class="vrow" data-vi="${i}" aria-pressed="${on}"><span><b>${title}</b><small>${sub}</small></span><i>${on?'선택됨':'듣기'}</i></button>`;
- if(!VL.length)return '<p class="sub">목소리를 불러오는 중이에요. 잠시 후 다시 열어 주세요.</p>';
- return row(-1,'자동 (추천)','폰의 기본 미국 영어 목소리',!cur||!VL.some(v=>v.voiceURI===cur))+VL.map((v,i)=>{const r=(v.lang.split(/[-_]/)[1]||'').toUpperCase();return row(i,esc(v.name),`${REG[r]||esc(v.lang)} 영어${v.localService?'':' · 인터넷 필요'}`,v.voiceURI===cur)}).join('');
+ const ai=!cur||cur==='ai',airow=row(-2,'AI 목소리 (추천)','자연스러운 목소리 · 단어는 하트, 칭찬은 벨라 · 인터넷 없이도 나와요',ai);
+ if(!VL.length)return airow+'<p class="sub">기기 목소리를 불러오는 중이에요. 잠시 후 다시 열어 주세요.</p>';
+ return airow+row(-1,'기기 자동','폰의 기본 미국 영어 목소리',!ai&&!VL.some(v=>v.voiceURI===cur))+VL.map((v,i)=>{const r=(v.lang.split(/[-_]/)[1]||'').toUpperCase();return row(i,esc(v.name),`${REG[r]||esc(v.lang)} 영어${v.localService?'':' · 인터넷 필요'}`,v.voiceURI===cur)}).join('');
 };
 const setVpref=o=>{try{localStorage.setItem(VKEY,JSON.stringify(Object.assign(vpref(),o)))}catch(e){}};
 try{speechSynthesis.addEventListener('voiceschanged',()=>{if($('parent').classList.contains('show')&&!VL.length)parent()})}catch(e){}
@@ -526,7 +534,7 @@ document.addEventListener('click',e=>{
  if(d.extra){const k=today();D.extra={[k]:(D.extra[k]||0)+600};save();parent();return}
  if(d.sethero){D.hero=d.sethero;save();parent();return}
  if(d.face){const f=faceRec();if(d.face==='del'){try{localStorage.removeItem(FKEY)}catch(e){}}else{try{localStorage.setItem(FKEY,JSON.stringify(Object.assign(f,{on:d.face==='photo'})))}catch(e){}}bar();const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
- if(d.vi!=null){const i=+d.vi;setVpref({uri:i<0?'':VL[i].voiceURI});speak(SAMPLE);const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
+ if(d.vi!=null){const i=+d.vi;setVpref({uri:i===-2?'ai':i<0?'auto':VL[i].voiceURI});speak(SAMPLE);const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
  if(d.rate){setVpref({rate:+d.rate});speak(SAMPLE);const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
  if(d.rechoose){D.hero=null;save();closeParent();showChoose();return}
  if(d.wipe){if(!d.arm){d.arm=1;b.textContent='한 번 더 누르면 지워져요';return}

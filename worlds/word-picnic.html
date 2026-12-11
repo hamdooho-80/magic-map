@@ -111,6 +111,7 @@ footer b{white-space:nowrap;font-size:16px}
   <filter id="stk4" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d"/><feOffset in="d" dy="2.5" result="o"/><feFlood flood-color="#5a3a4a" flood-opacity=".2"/><feComposite in2="o" operator="in" result="sh"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <path id="star" d="M20 3l5 11 12 1.5-9 8.5 2.5 12L20 30l-10.5 6 2.5-12-9-8.5L15 14z" fill="#ffcf3a" stroke="#1d2b53" stroke-width="3" stroke-linejoin="round"/>
 </defs></svg>
+<script src="../voice/ai.js"></script>
 <script>
 {
 const O='#5a3a4a',sw=`stroke="${O}" stroke-width="3" stroke-linejoin="round"`;
@@ -164,7 +165,8 @@ try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catc
 let sayT=0,chkT=0,warned=false;
 const noSound=()=>{if(warned)return;warned=true;soundHint()};
 /* Android Chrome drops an utterance spoken right after cancel(): cancel only when busy, then wait a moment. */
-const speak=(t,rate=.8)=>{try{
+const ttsSpeak=(t,rate=.8)=>{try{
+ window.aiVoice&&aiVoice.stop();
  const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance){noSound();return}
  pickVoice();const pr=vpref().rate;if(pr)rate=rate*pr/.85;
  const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.1;u.volume=1;
@@ -174,6 +176,11 @@ const speak=(t,rate=.8)=>{try{
  clearTimeout(sayT);
  if(ss.speaking||ss.pending){ss.cancel();sayT=setTimeout(go,150)}else go();
 }catch(e){noSound()}};
+/* AI voice first (natural pre-recorded clips); the device voice reads anything without a clip. */
+const aiOn=()=>{const u=vpref().uri;return !u||u==='ai'};
+const speak=(t,rate=.8)=>{
+ if(aiOn()&&window.aiVoice&&aiVoice.play(t,(vpref().rate||.85)/.85,()=>ttsSpeak(t,rate))){clearTimeout(sayT);try{const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel()}catch(e){}return}
+ ttsSpeak(t,rate)};
 const soundHint=()=>{const t=document.getElementById('toast');t.textContent='소리가 안 나요? 미디어 볼륨과 설정의 텍스트 음성 변환(Google, 영어)을 확인해 주세요';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),7000)};
 let ac=null;
 const tone=(notes,type='sine')=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;notes.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(.25,t0+t+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+t+d);o.connect(g).connect(ac.destination);o.start(t0+t);o.stop(t0+t+d+.05)})}catch(e){}};
