@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>마법 지도</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2b53">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="claude:search" content="A child's start screen for an English learning app: an illustrated island map where the child, playing a princess or prince with a magic wand, taps places to enter learning worlds. Some places are hidden under clouds until new worlds open. A long-press grown-up panel shows play time, learned words and a daily time limit. Looks like a bright storybook island seen from above.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a child's storybook adventure, bright and magical
+   IDEA a painted treasure map of a little island, places joined by a cream road
+   PICTURE the island itself fills the screen: animal city, picnic hill, a castle, cloud-hidden places
+   COLOUR sea blue all round, grass green island, navy ink, coral and gold accents
+   TYPE Fredoka 700 for names + Fredoka 500 for labels
+   LAYOUT slim top bar (hero, greeting, stars, grown-up lock) over a full-bleed map; worlds open full screen with a back bar */
+:root{color-scheme:light;--sea:#4fb3e8;--ink:#1d2b53;--coral:#ff5a5f;--gold:#ffcf3a;--card:#fff;--soft:#fff7dc}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:#5dbcef;color:var(--ink);font:500 17px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);user-select:none;-webkit-user-select:none;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,.place:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.top{display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,3vw) 8px;background:var(--ink);color:#fff}
+.me{width:50px;height:58px;background:#ffeaf2;border-radius:16px;padding:1px;flex:none}
+.hi{line-height:1.1}
+.hi b{display:block;font-size:clamp(20px,3vw,26px)}
+.hi span{font-size:14px;opacity:.8}
+.stars{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;color:var(--ink);border-radius:999px;padding:4px 14px 4px 6px;font-size:22px;font-weight:700}
+.stars svg{width:32px;height:32px}
+.lock{width:44px;height:44px;border-radius:14px;border:2px solid #ffffff55;background:transparent;display:grid;place-items:center;position:relative;flex:none;overflow:hidden}
+.lock svg{width:22px;height:22px}
+.lock::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--gold)}
+.lock.hold::after{width:100%;transition:width 1.5s linear}
+.map{position:relative;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.place{cursor:pointer;outline:none}
+.map text{font-family:Fredoka,system-ui,sans-serif}
+.tw{animation:tw 2.6s ease-in-out infinite}
+.tw:nth-of-type(2n){animation-delay:1.3s}
+@keyframes tw{50%{opacity:.2}}
+.place.open .ring{animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{opacity:.25}}
+#hero{transition:transform .7s cubic-bezier(.45,-.2,.4,1.2)}
+#heroIn{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:8px 16px;box-shadow:0 4px 0 var(--ink);font-weight:600;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.full{position:fixed;inset:0;z-index:10;display:none}
+.full.show{display:grid}
+#world{grid-template-rows:auto minmax(0,1fr);background:var(--ink)}
+#world iframe{border:0;width:100%;height:100%;background:#fff}
+.wbar{display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,2vw) 6px;color:#fff}
+.back{background:var(--gold);color:var(--ink);border:3px solid #fff;border-radius:14px;min-height:44px;padding:0 16px;font-weight:700}
+.wbar b{font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim{background:#1d2b53e6;place-items:center;padding:20px;overflow:auto}
+.box{background:var(--card);border:5px solid var(--ink);border-radius:32px;padding:24px;box-shadow:0 10px 0 #0004;width:min(100%,560px);text-align:center}
+.box h2{font-size:clamp(28px,4.5vw,40px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.box p{margin:0 0 16px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pick button{background:#ffeaf2;border:4px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:12px 8px 10px;display:grid;justify-items:center;gap:4px}
+.pick button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.pick svg{width:min(170px,32vw);height:auto;aspect-ratio:200/240}
+.pick b{font-size:24px}
+.pick span{font-size:15px;opacity:.7}
+.pick button[aria-pressed=true]{background:#ffe1ee;border-color:var(--coral)}
+#rest .box svg{width:140px;height:168px}
+.small{font-size:14px;opacity:.7;margin-top:12px}
+.rlock{margin:12px auto 0;border-color:#1d2b5333;color:var(--ink)}
+#parent{background:#f3f1ec;overflow:auto;display:none}
+#parent.show{display:block}
+.ph{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,4vw) 14px;background:var(--ink);color:#fff;position:sticky;top:0}
+.ph h2{margin:0;font-size:clamp(24px,3.5vw,32px);flex:1;line-height:1.05}
+.ph button{background:#fff;color:var(--ink);border:0;border-radius:14px;min-height:44px;padding:0 18px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;padding:16px max(16px,4vw) 32px;max-width:1240px;margin:0 auto}
+.sec{background:#fff;border-radius:20px;padding:18px 20px;border:1px solid #1d2b5322}
+.sec h3{margin:0 0 4px;font-size:20px}
+.sec .sub{margin:0 0 12px;font-size:15px;opacity:.7}
+.big{font-size:44px;font-weight:700;line-height:1;white-space:nowrap}
+.big small{font-size:17px;font-weight:500;opacity:.7}
+.days{display:grid;gap:6px;margin-top:12px}
+.day{display:grid;grid-template-columns:3em minmax(0,1fr) 4.5em;align-items:center;gap:8px;font-size:15px}
+.day i{display:block;height:16px;border-radius:8px;background:var(--sea);min-width:2px}
+.day.today b{color:var(--coral)}
+.day.today i{background:var(--coral)}
+.day span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid var(--ink);background:#fff;border-radius:14px;min-height:44px;padding:0 16px;font-weight:600}
+.opt[aria-pressed=true]{background:var(--ink);color:#fff}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.words span{background:#eaf6fd;border-radius:10px;padding:2px 10px;font-size:15px}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wl li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #1d2b5315;padding-bottom:8px}
+.wl em{font-style:normal;font-size:14px;padding:2px 10px;border-radius:10px;background:#e0f5e7;white-space:nowrap}
+.wl em.soon{background:#eee}
+.danger{border-color:var(--coral);color:var(--coral)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.hi span{display:none}.me{width:40px;height:48px}.pick b{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="me" id="meMini"></div>
+  <div class="hi"><b id="hello">안녕!</b><span>가고 싶은 곳을 눌러요</span></div>
+  <div class="stars" aria-label="모은 별"><svg viewBox="0 0 40 40"><use href="#star"/></svg><span id="starN">0</span></div>
+  <button class="lock" aria-label="어른 화면 (길게 누르기)"></button>
+</header>
+<div class="map" id="map">
+  <svg id="scene" viewBox="240 55 800 660" preserveAspectRatio="xMidYMid slice" role="img" aria-label="마법 섬 지도"></svg>
+  <div class="tip" id="tip">Where shall we go? 어디로 갈까요?</div>
+</div>
+
+<section class="full" id="world" aria-label="놀이 세계">
+  <div class="wbar"><button class="back" id="back">← 지도로</button><b id="wname"></b><button class="lock" aria-label="어른 화면 (길게 누르기)"></button></div>
+  <iframe id="frame" title="놀이 세계"></iframe>
+</section>
+
+<section class="full dim" id="choose" aria-label="캐릭터 고르기">
+  <div class="box">
+    <h2>누가 마법 배달부가 될까요?</h2>
+    <p>Who will be our magic helper?</p>
+    <div class="pick" id="pick"></div>
+  </div>
+</section>
+
+<section class="full dim" id="rest" aria-label="오늘은 여기까지">
+  <div class="box">
+    <div id="restHero"></div>
+    <h2>See you tomorrow!</h2>
+    <p>오늘은 여기까지! 내일 또 만나요.</p>
+    <button class="lock rlock" aria-label="어른 화면 (길게 누르기)"></button>
+    <div class="small">어른은 자물쇠를 길게 눌러 주세요</div>
+  </div>
+</section>
+
+<section class="full" id="parent" aria-label="어른 화면">
+  <div class="ph"><h2>어른 화면</h2><button id="pclose">닫기</button></div>
+  <div class="grid" id="pbody"></div>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="stk" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/><feOffset in="d" dy="4" result="o"/><feFlood flood-color="#5a3a4a" flood-opacity=".18"/><feComposite in2="o" operator="in" result="sh"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <path id="star" d="M20 3l5 11 12 1.5-9 8.5 2.5 12L20 30l-10.5 6 2.5-12-9-8.5L15 14z" fill="#ffcf3a" stroke="#1d2b53" stroke-width="3" stroke-linejoin="round"/>
+  <pattern id="check" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff"/><rect width="12" height="12" fill="#ff5a5f"/><rect x="12" y="12" width="12" height="12" fill="#ff5a5f"/></pattern>
+</defs></svg>
+
+<script>
+{
+const O='#1d2b53',sw=`stroke="${O}" stroke-width="3" stroke-linejoin="round"`;
+const $=id=>document.getElementById(id);
+const KEY='magic-map-v1',WP='word-picnic-v1';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}};
+const D=Object.assign({hero:null,usage:{},limit:0,extra:{},at:'castle'},load(KEY));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dkey(new Date());
+
+/* Worlds: add a new world by adding one entry here (src: its page, open: true when ready). */
+const WORLDS=[
+ {id:'city',name:'Animal City',ko:'동물 도시 마법 배달',x:890,y:310,bx:0,by:40,hx:760,hy:440,open:false,src:'worlds/animal-city.html'},
+ {id:'picnic',name:'Word Picnic',ko:'단어 연습장',x:430,y:545,bx:30,by:30,hx:575,hy:565,open:true,src:'worlds/word-picnic.html'},
+ {id:'cloud1',name:'?',ko:'비밀 장소',x:420,y:225,bx:40,by:0,hx:330,hy:385,open:false,mystery:true},
+ {id:'cloud2',name:'?',ko:'비밀 장소',x:880,y:560,bx:-30,by:30,hx:745,hy:565,open:false,mystery:true},
+];
+const CASTLE={x:640,y:360,hx:560,hy:478};
+
+const HP={skin:'#ffe1cf',hair:'#e0a15c',dress:'#ff8fbf',dressL:'#ffc4de',gold:'#ffd24a',gem:'#ff5c9a',cape:'#ff6b6b',jacket:'#6aa6ff',pants:'#4a6fd0',cheek:'#ff9fb8',eye:'#3d2233',line:'#5a3a4a'};
+const hero=(t)=>{
+ const P=HP,ln=`stroke="${P.line}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`,sh=(c,x='')=>`fill="${P[c]}" ${ln} ${x}`;
+ const spark=(x,y,r,c=P.gold)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${c}"/>`;
+ const star=(x,y,r)=>`<path d="${Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;return `${i?'L':'M'}${(x+Math.cos(a)*rr).toFixed(1)} ${(y+Math.sin(a)*rr).toFixed(1)}`}).join('')}Z" ${sh('gold')}/>`;
+ const eye=(x,y,lash,s)=>`<ellipse cx="${x}" cy="${y}" rx="9.5" ry="12.5" fill="${P.eye}"/><ellipse cx="${x}" cy="${y+5}" rx="6.5" ry="5.5" fill="#a8507e" opacity=".85"/><circle cx="${x-3.5}" cy="${y-5}" r="4.2" fill="#fff"/><circle cx="${x+3.5}" cy="${y+5}" r="2" fill="#fff"/>${lash?`<path d="M${x+s*7} ${y-9}q${s*5}-3 ${s*7}-1M${x+s*9} ${y-5}q${s*5}-1 ${s*7} 1" stroke="${P.eye}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:''}`;
+ const cheek=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="6" fill="${P.cheek}" opacity=".6"/><path d="M${x-4} ${y-1}l-2 3M${x} ${y-1}l-2 3M${x+4} ${y-1}l-2 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
+ const arms=c=>`<ellipse cx="72" cy="170" rx="8" ry="15" ${sh(c,'transform="rotate(35 72 170)"')}/><ellipse cx="128" cy="170" rx="8" ry="15" ${sh(c,'transform="rotate(-35 128 170)"')}/><circle cx="65" cy="182" r="7.5" ${sh('skin')}/><circle cx="135" cy="182" r="7.5" ${sh('skin')}/>`;
+ const wand=`<path d="M64 182 46 140" stroke="${P.gold}" stroke-width="5" stroke-linecap="round"/>${star(44,132,14)}${spark(26,118,6)}${spark(60,112,4)}`;
+ const bag=`<path d="M122 150 140 190" stroke="${P.line}" stroke-width="3"/><rect x="132" y="186" width="22" height="18" rx="5" ${sh('gold')}/><path d="M132 193h22" stroke="${P.line}" stroke-width="2.5"/>`;
+ const head=`<circle cx="100" cy="92" r="54" ${sh('skin')}/>`;
+ const body=t==='prince'?
+  `<path d="M72 148C58 180 56 208 58 224h84c2-16 0-44-14-76Z" ${sh('cape')}/><rect x="86" y="196" width="12" height="24" rx="5" ${sh('pants')}/><rect x="102" y="196" width="12" height="24" rx="5" ${sh('pants')}/>
+  <path d="M80 150h40c6 18 8 34 6 50H74c-2-16 0-32 6-50Z" ${sh('jacket')}/><path d="M80 152l42 44" stroke="${P.gold}" stroke-width="7" stroke-linecap="round"/>${[166,180,194].map(y=>`<circle cx="100" cy="${y}" r="3.2" fill="${P.gold}"/>`).join('')}
+  <ellipse cx="80" cy="152" rx="10" ry="6" ${sh('gold')}/><ellipse cx="120" cy="152" rx="10" ry="6" ${sh('gold')}/>${bag}${arms('jacket')}${wand}${head}
+  <path d="M46 98C40 52 72 34 100 34c30 0 58 18 54 64-4-16-10-24-18-30-6 10-18 14-32 12 4-6 2-12-2-16-10 12-26 16-40 14-6 4-12 10-16 20Z" ${sh('hair')}/><path d="M100 36q4-16 18-14-12 4-12 14z" ${sh('hair')}/>
+  <path d="M70 50 74 22l13 14 13-20 13 20 13-14 4 28q-30-8-60 0Z" ${sh('gold')}/><circle cx="100" cy="36" r="5" ${sh('gem')}/><circle cx="81" cy="40" r="3.5" fill="${P.jacket}"/><circle cx="119" cy="40" r="3.5" fill="${P.jacket}"/>
+  ${eye(80,102,0,-1)}${eye(120,102,0,1)}${cheek(68,118)}${cheek(132,118)}<path d="M94 120q6 6 12 0" stroke="${P.eye}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+ :`<path d="M48 96C38 150 50 190 70 198 80 182 80 170 86 160h28c6 10 6 22 16 38 20-8 32-48 22-102Z" ${sh('hair')}/><circle cx="62" cy="194" r="12" ${sh('hair')}/><circle cx="138" cy="194" r="12" ${sh('hair')}/>
+  <path d="M62 222C64 196 78 172 88 158h24c10 14 24 38 26 64Q120 230 100 226 80 230 62 222Z" ${sh('dress')}/><path d="M64 220${'q6 8 12 0'.repeat(6)}" ${sh('dressL')}/>
+  ${[[82,186],[104,200],[120,182],[94,208]].map(([x,y])=>spark(x,y,4,'#fff')).join('')}
+  <path d="M86 146h28l4 16H82z" ${sh('dress')}/><circle cx="80" cy="154" r="11" ${sh('dressL')}/><circle cx="120" cy="154" r="11" ${sh('dressL')}/>${bag}${arms('skin')}${wand}
+  <path d="M92 162l-12-7v14zM108 162l12-7v14z" ${sh('gem')}/><circle cx="100" cy="162" r="5" ${sh('gem')}/>${head}
+  <path d="M46 94C44 52 72 34 100 34s56 18 54 60c-6-16-14-24-24-28-4 10-14 16-26 16 4-6 2-12-2-16-8 10-24 16-40 16-2-6-6-8-10-4-4 4-4 10-6 16Z" ${sh('hair')}/><path d="M68 52q24-14 50-6" stroke="#fff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/>
+  <path d="M72 48 78 28l10 12 12-18 12 18 10-12 6 20q-28-8-56 0Z" ${sh('gold')}/><circle cx="100" cy="38" r="5.5" ${sh('gem')}/>
+  ${eye(80,100,1,-1)}${eye(120,100,1,1)}${cheek(68,116)}${cheek(132,116)}<path d="M93 118q7 9 14 0z" fill="#e8577a" stroke="${P.line}" stroke-width="2.5" stroke-linejoin="round"/>`;
+ return `<svg viewBox="0 0 200 240" aria-hidden="true"><ellipse cx="100" cy="228" rx="52" ry="7" fill="${P.line}" opacity=".12"/><g filter="url(#stk)">${body}</g>${spark(28,40,7,'#fff')}${spark(176,70,5,'#fff')}</svg>`;
+};
+
+/* ---------- map scene (sticker style) ---------- */
+const MO='#5a3a4a',mln=`stroke="${MO}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`,thin=`stroke="${MO}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const spark=(x,y,r,c='#fff',o=1,cls='')=>`<path class="${cls}" d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${c}" opacity="${o}"/>`;
+const meyes=(x,y,g,r=5)=>[x-g,x+g].map(cx=>`<ellipse cx="${cx}" cy="${y}" rx="${r}" ry="${r*1.25}" fill="#3d2233"/><circle cx="${cx-r*.35}" cy="${y-r*.45}" r="${r*.45}" fill="#fff"/>`).join('');
+const blush=(x,y,g,r=8)=>[x-g,x+g].map(cx=>`<ellipse cx="${cx}" cy="${y}" rx="${r}" ry="${r*.55}" fill="#ff9fb8" opacity=".75"/>`).join('');
+const smile=(x,y,w=6)=>`<path d="M${x-w} ${y}q${w} ${w} ${w*2} 0" stroke="${MO}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+const MDEFS=`<defs>
+<filter id="mstk" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/><feOffset in="d" dy="4" result="o"/><feFlood flood-color="${MO}" flood-opacity=".18"/><feComposite in2="o" operator="in" result="sh"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="msea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5dbcef"/><stop offset=".33" stop-color="#9ee0fb"/><stop offset=".67" stop-color="#7fd0f6"/><stop offset="1" stop-color="#5dbcef"/></linearGradient>
+<radialGradient id="mgrass" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#b6ec9c"/><stop offset=".7" stop-color="#8fdc7f"/><stop offset="1" stop-color="#74c96b"/></radialGradient>
+<pattern id="mcheck" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#fff"/><rect width="14" height="14" fill="#ff9fc2"/><rect x="14" y="14" width="14" height="14" fill="#ff9fc2"/></pattern>
+<pattern id="mawn" width="24" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#ff7aa8"/><rect x="12" width="12" height="10" fill="#fff"/></pattern>
+</defs>`;
+const ISL='M640 70C860 64 1040 180 1030 380 1022 580 880 700 640 696 400 700 250 590 246 390 242 190 420 76 640 70Z';
+const tree=(x,y,k,sc=1)=>{const can=k==='blossom'?['#ffb3cf','#ffd3e3']:['#5cc96b','#8fe07f'];
+ return `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cy="40" rx="28" ry="7" fill="${MO}" opacity=".12"/><path d="M-6 40V12h12v28Z" fill="#b5764a" ${thin}/><path d="M-30 14a20 20 0 0 1 4-34 26 26 0 0 1 52 0 20 20 0 0 1 4 34Z" fill="${can[0]}" ${thin}/><circle cx="-10" cy="-14" r="10" fill="${can[1]}"/>${k==='fruit'?[[-14,4],[10,-6],[16,10],[-2,-24]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="5" fill="#ff5a6a" ${thin}/>`).join(''):k==='blossom'?[[-14,4],[10,-6],[16,10],[0,-22]].map(([a,b])=>spark(a,b,5,'#fff')).join(''):''}</g>`};
+const mush=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-6 0v-12h12V0Z" fill="#fff6e6" ${thin}/><path d="M-16-10a16 14 0 0 1 32 0Z" fill="#ff6b7a" ${thin}/><circle cx="-6" cy="-17" r="3" fill="#fff"/><circle cx="6" cy="-14" r="2.5" fill="#fff"/></g>`;
+const tower=(x,h,w,c,roof)=>`<rect x="${x-w/2}" y="${-h}" width="${w}" height="${h}" fill="${c}" ${mln}/><path d="M${x-w/2-8} ${-h}L${x} ${-h-w*1.2}L${x+w/2+8} ${-h}Z" fill="${roof}" ${mln}/><path d="M${x} ${-h-w*1.2}v-22l18 7-18 7" fill="#ffd24a" ${thin}/><path d="M${x-w/2} ${-h+10}h${w}" stroke="#ffd24a" stroke-width="5"/>`;
+const castleArt=()=>`<g opacity=".9">${['#ff9fb8','#ffc48a','#fff08a','#a8eea0','#9ed6ff','#c9a7ff'].map((c,i)=>`<path d="M${-190+i*14} 10a${190-i*14} ${170-i*14} 0 0 1 ${380-i*28} 0" stroke="${c}" stroke-width="14" fill="none"/>`).join('')}</g>
+ <g filter="url(#mstk)"><ellipse cy="6" rx="120" ry="16" fill="${MO}" opacity=".12"/>${tower(-78,110,44,'#ffd6e7','#c9a7ff')}${tower(78,110,44,'#ffd6e7','#c9a7ff')}
+ <rect x="-70" y="-90" width="140" height="90" fill="#ffe6f0" ${mln}/><path d="M-70-90${'h14v-12h14v12'.repeat(5)}" fill="#ffe6f0" ${mln}/>${tower(0,170,60,'#fff0f6','#ff8fbf')}
+ <path d="M0-120c-8-10-22-4-18 8 3 8 18 16 18 16s15-8 18-16c4-12-10-18-18-8Z" fill="#ff5c9a" ${thin}/><path d="M-22 0v-36a22 22 0 0 1 44 0V0Z" fill="#c98b55" ${mln}/><circle cx="12" cy="-18" r="3" fill="#ffd24a"/>
+ ${[-78,78].map(x=>`<circle cx="${x}" cy="-60" r="9" fill="#9ed6ff" ${thin}/>`).join('')}<path d="M-118 0h236" stroke="${MO}" stroke-width="3.5"/></g>`;
+const house=(x,w,h,c,top)=>`<g transform="translate(${x} 0)">${top}<rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" rx="14" fill="${c}" ${mln}/>${[-w/4,w/4].map(cx=>`<circle cx="${cx}" cy="${-h+30}" r="10" fill="#fff8e1" ${thin}/><circle cx="${cx}" cy="${-h+32}" r="4.5" fill="#3d2233"/><circle cx="${cx-2}" cy="${-h+29}" r="2" fill="#fff"/>`).join('')}${blush(0,-h+50,w/3,7)}<path d="M-12 0v-26a12 12 0 0 1 24 0V0Z" fill="#b5764a" ${thin}/></g>`;
+const cityArt=()=>`<g transform="translate(0 20)" filter="url(#mstk)"><ellipse cy="6" rx="150" ry="16" fill="${MO}" opacity=".12"/>
+ ${house(-105,64,92,'#ffb46b',`<path d="M-30-86l6-34 22 22ZM30-86l-6-34-22 22Z" fill="#ffb46b" ${mln}/><path d="M-24-96l4-16 10 10ZM24-96l-4-16-10 10Z" fill="#ffb3cf"/>`)}
+ ${house(105,64,104,'#c8a079',`<circle cx="-24" cy="-104" r="13" fill="#c8a079" ${mln}/><circle cx="24" cy="-104" r="13" fill="#c8a079" ${mln}/><circle cx="-24" cy="-104" r="6" fill="#ffb3cf"/><circle cx="24" cy="-104" r="6" fill="#ffb3cf"/>`)}
+ ${house(0,82,150,'#d9c2ff',`<ellipse cx="-20" cy="-172" rx="11" ry="34" fill="#d9c2ff" ${mln}/><ellipse cx="20" cy="-172" rx="11" ry="34" fill="#d9c2ff" ${mln}/><ellipse cx="-20" cy="-170" rx="4.5" ry="22" fill="#ffb3cf"/><ellipse cx="20" cy="-170" rx="4.5" ry="22" fill="#ffb3cf"/>`)}
+ <g transform="translate(0 -44)"><path d="M-50 0h100l-8 18h-84Z" fill="url(#mawn)" ${mln}/><rect x="-34" y="-30" width="68" height="24" rx="8" fill="#fff" ${thin}/><text y="-13" text-anchor="middle" font-size="15" font-weight="700" fill="${MO}">BAKERY</text></g></g>`;
+const picnicArt=()=>`<g filter="url(#mstk)"><path d="M-100 0 0-48 100 0 0 48Z" fill="url(#mcheck)" ${mln}/>
+ <g transform="translate(-20 -14)"><path d="M-30 0h60l-8 30h-44Z" fill="#e0a15c" ${mln}/><path d="M-22 0q22-40 44 0" stroke="#b5764a" stroke-width="6" fill="none"/><path d="M-26 12h52M-24 21h48" stroke="#b5764a" stroke-width="2.5"/><circle cx="-10" cy="-4" r="9" fill="#ff5a6a" ${thin}/></g>
+ <g transform="translate(48 -6)"><path d="M-20 0v-18h40V0Z" fill="#fff0d6" ${thin}/><path d="M-20-18q20-10 40 0" fill="#ff8fbf" ${thin}/><circle cy="-26" r="5" fill="#ff5a6a" ${thin}/></g>
+ <path d="M10 20l24-6 4 14-24 6Z" fill="#ffe066" ${thin}/></g>`;
+const cloudArt=()=>`<g filter="url(#mstk)"><path d="M-80 20a30 30 0 0 1 10-46 40 40 0 0 1 70-22 38 38 0 0 1 70 18 28 28 0 0 1 10 50Z" fill="#fff" ${mln}/>${[-26,26].map(cx=>`<path d="M${cx-7} 0q7 7 14 0" stroke="${MO}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}${blush(0,14,40,9)}<path d="M-6 20q6 4 12 0" stroke="${MO}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><text class="zz" x="70" y="-56" font-weight="700" font-size="22" fill="#9a8aa8">z</text><text class="zz" x="88" y="-76" font-weight="700" font-size="28" fill="#9a8aa8">Z</text>`;
+const ribbon=(t1,t2,c,dk,y)=>{const w=Math.max([...t1].reduce((a,ch)=>a+(/[가-힣]/.test(ch)?25:15),0),[...(t2||'')].reduce((a,ch)=>a+(/[가-힣]/.test(ch)?17:10),0))+48,h=t2?58:42;
+ return `<g transform="translate(0 ${y})"><path d="M${-w/2-30} 10h34v${h}h-34l12-${h/2}Z" fill="${dk}" ${thin}/><path d="M${w/2+30} 10h-34v${h}h34l-12-${h/2}Z" fill="${dk}" ${thin}/><rect x="${-w/2}" y="0" width="${w}" height="${h}" rx="12" fill="${c}" ${mln}/><text y="${t2?26:28}" text-anchor="middle" font-weight="700" font-size="24" fill="#fff">${t1}</text>${t2?`<text y="48" text-anchor="middle" font-size="16" fill="#fff">${t2}</text>`:''}${!t2||c!=='#a77bdf'?'':`<g transform="translate(${w/2-12} -8)"><rect x="-46" y="-14" width="92" height="28" rx="14" fill="#ffd24a" ${thin}/><text text-anchor="middle" y="6" font-weight="700" font-size="15" fill="${MO}">곧 열려요</text></g>`}</g>`};
+const placeArt=w=>{
+ const art=w.mystery?cloudArt():w.id==='city'?cityArt():w.id==='picnic'?picnicArt():cloudArt();
+ const lab=w.mystery?ribbon('곧 열려요','','#9ab6d6','#7a98bd',40):w.open?ribbon(w.name,w.ko,'#ff7aa8','#e2558a',60):ribbon(w.name,w.ko,'#a77bdf','#8458c4',44);
+ const ring=w.open?`<ellipse class="ring" rx="128" ry="62" fill="none" stroke="#ffd24a" stroke-width="7" stroke-dasharray="2 16" stroke-linecap="round"/>`:'';
+ return `<ellipse rx="150" ry="120" cy="-30" fill="transparent"/>${ring}${art}${lab}`;
+};
+const drawMap=()=>{
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const pts=[[CASTLE.x,CASTLE.y],...WORLDS.map(w=>[w.x,w.y])];
+ let s=`<rect x="-2000" y="-700" width="5280" height="2126" fill="url(#msea)"/>`;
+ for(let i=0;i<60;i++){const x=-100+rnd()*1480,y=rnd()*726;if(((x-640)/430)**2+((y-385)/350)**2<1)continue;s+=rnd()<.5?spark(Math.round(x),Math.round(y),Math.round(4+rnd()*6),'#fff',.85,i%3?'':'tw'):`<path d="M${(x-18).toFixed(0)} ${y.toFixed(0)}q9-9 18 0t18 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`}
+ s+=`<g transform="translate(115 570)" filter="url(#mstk)"><path d="M-30 -40q-6-20 4-26M-30 -40q2-22 14-24M-30-40q-14-14-22-10" stroke="#9ee0fb" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-80 10C-80-40-40-50 0-46 50-42 74-10 70 16 66 34 40 40 0 40-50 40-80 34-80 10Z" fill="#7aa8ff" ${mln}/><path d="M66 6 104-20 96 14 106 40Z" fill="#7aa8ff" ${mln}/><path d="M-74 20Q-20 44 60 22 40 40 0 40-50 40-74 20Z" fill="#dbe8ff"/>${meyes(-38,-6,0,6)}${blush(-38,10,0,9)}${smile(-50,18,7)}</g>`;
+ s+=`<g transform="translate(1160 170)" filter="url(#mstk)"><path d="M0-70V10" stroke="${MO}" stroke-width="4"/><path d="M4-66Q44-30 4 0Z" fill="#fff" ${mln}/><path d="M-4-56Q-34-30-4-8Z" fill="#ffd24a" ${mln}/><path d="M-50 10h100l-16 26h-68Z" fill="#ff7aa8" ${mln}/><path d="M2-70l20 6-20 6" fill="#ff5c9a"/></g>`;
+ s+=`<path d="${ISL}" fill="#3a9fd8" opacity=".35" transform="translate(0 22)"/><path d="${ISL}" fill="#ffe9b0" stroke="#ffe9b0" stroke-width="52" stroke-linejoin="round"/><path d="${ISL}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 18" stroke-linecap="round" opacity=".8" transform="translate(640 383) scale(1.055) translate(-640 -383)"/><path d="${ISL}" fill="#6cc96b" transform="translate(0 10)"/><path d="${ISL}" fill="url(#mgrass)"/>`;
+ s+=WORLDS.map(w=>{const d=`M${CASTLE.x} ${CASTLE.y}Q${(CASTLE.x+w.x)/2+(w.bx||0)} ${(CASTLE.y+w.y)/2+(w.by||0)} ${w.x} ${w.y}`;return `<path d="${d}" stroke="#e9cf8f" stroke-width="40" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff4d6" stroke-width="32" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#f3dfa8" stroke-width="5" stroke-dasharray="3 22" fill="none" stroke-linecap="round"/>`}).join('');
+ const near=(x,y)=>pts.some(([px,py])=>Math.hypot(x-px,(y-py)*1.3)<130);
+ for(let i=0;i<120;i++){const x=260+rnd()*760,y=90+rnd()*590;if(((x-640)/370)**2+((y-385)/300)**2>.86||near(x,y))continue;const c=['#ff9fc2','#fff','#ffe066','#c9a7ff'][i%4];
+  s+=rnd()<.6?`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*5).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*5).toFixed(1)}" r="4.2" fill="${c}"/>`).join('')}<circle r="3" fill="#ffb03a"/></g>`:`<path d="M${x.toFixed(0)} ${y.toFixed(0)}l-4-8m4 8l4-9m-4 9v-10" stroke="#5aa94e" stroke-width="2.5" stroke-linecap="round"/>`}
+ s+=`<g transform="translate(655 625)"><ellipse rx="62" ry="26" fill="#8fd8f5" ${thin}/><ellipse cx="-10" cy="-6" rx="34" ry="8" fill="#fff" opacity=".5"/><path d="M20 4a12 7 0 1 0 2-1z" fill="#6cc96b" ${thin}/><circle cx="34" cy="-2" r="5" fill="#ff9fc2"/></g>`;
+ s+=[[330,420,'blossom',.85],[700,140,'green',.75],[1015,470,'fruit',.8],[760,660,'green',.75],[300,470,'fruit',.7],[1010,300,'blossom',.7],[470,380,'green',.6],[780,440,'fruit',.6]].map(t=>tree(...t)).join('')+mush(350,600)+mush(372,612)+mush(985,230);
+ s+=`<g transform="translate(${CASTLE.x} ${CASTLE.y})">${castleArt()}</g>`+spark(470,170,10,'#fff',1,'tw')+spark(820,150,8,'#fff',1,'tw')+spark(540,260,6,'#ffd24a')+spark(745,240,7,'#ffd24a',1,'tw');
+ s+=WORLDS.map(w=>`<g class="place${w.open?' open':''}" data-w="${w.id}" role="button" tabindex="0" aria-label="${w.mystery?'비밀 장소, 곧 열려요':w.ko+(w.open?'':', 곧 열려요')}" transform="translate(${w.x} ${w.y})">${placeArt(w)}</g>`).join('');
+ s+=`<g id="hero"><g id="heroIn"><g transform="translate(-60 -140)">${hero(D.hero||'princess').replace('<svg ','<svg width="120" height="144" ')}</g></g></g>`;
+ $('scene').innerHTML=MDEFS+s;
+ placeHero(D.at,false);
+};
+const posOf=id=>{const w=WORLDS.find(w=>w.id===id);return w?{x:w.hx,y:w.hy}:{x:CASTLE.hx,y:CASTLE.hy}};
+const placeHero=(id,anim=true)=>{const h=$('hero');if(!h)return;const p=posOf(id);if(!anim)h.style.transition='none';h.style.transform=`translate(${p.x}px,${p.y}px)`;if(!anim){h.getBoundingClientRect();h.style.transition=''}};
+const fit=()=>{const r=$('map').getBoundingClientRect();if(!r.width||!r.height)return;const a=r.width/r.height,bw=800,bh=660;let w,h;if(a>bw/bh){h=bh;w=h*a}else{w=bw;h=w/a}$('scene').setAttribute('viewBox',`${640-w/2} ${385-h/2} ${w} ${h}`)};
+const ro=new ResizeObserver(fit);ro.observe($('map'));
+
+/* ---------- speech & sound ---------- */
+let voice=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));voice=v.find(v=>/en-US/i.test(v.lang))||v[0]||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}};
+
+/* ---------- top bar ---------- */
+const wpStars=()=>load(WP).stars||0;
+const bar=()=>{
+ const P=D.hero==='prince';
+ $('meMini').innerHTML=hero(D.hero||'princess');
+ $('hello').textContent=D.hero?`안녕, ${P?'왕자님':'공주님'}!`:'안녕!';
+ $('starN').textContent=wpStars();
+};
+
+/* ---------- choose hero ---------- */
+const showChoose=()=>{
+ $('pick').innerHTML=['princess','prince'].map(t=>`<button data-hero="${t}" aria-pressed="${D.hero===t}">${hero(t)}<b>${t==='prince'?'왕자':'공주'}</b><span>${t==='prince'?'Prince':'Princess'}</span></button>`).join('');
+ $('choose').classList.add('show');
+};
+
+/* ---------- worlds ---------- */
+let tipT=0;
+const tip=t=>{$('tip').textContent=t;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').textContent='Where shall we go? 어디로 갈까요?',3500)};
+const go=id=>{
+ const w=WORLDS.find(w=>w.id===id);if(!w)return;
+ D.at=id;save();placeHero(id);
+ if(!w.open){speak(w.mystery?'It is a secret!':'Coming soon!');tip(w.mystery?'구름 속 비밀 장소예요. 곧 열려요!':`${w.ko}는 곧 열려요!`);return}
+ speak(`Let's go to ${w.name}!`);
+ setTimeout(()=>{$('wname').textContent=`${w.name} · ${w.ko}`;$('frame').src=w.src;$('world').classList.add('show');$('back').focus()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:750);
+};
+const closeWorld=()=>{$('world').classList.remove('show');$('frame').src='about:blank';bar()};
+
+/* ---------- play time ---------- */
+const used=()=>D.usage[today()]||0;
+const allowed=()=>D.limit?D.limit*60+(D.extra[today()]||0):Infinity;
+const checkRest=()=>{const over=used()>=allowed();$('rest').classList.toggle('show',over&&!$('parent').classList.contains('show'));if(over){$('restHero').innerHTML=hero(D.hero||'princess');if($('world').classList.contains('show'))closeWorld()}};
+setInterval(()=>{if(document.visibilityState!=='visible'||$('parent').classList.contains('show'))return;const k=today();D.usage[k]=(D.usage[k]||0)+15;
+ const keep=Object.keys(D.usage).sort().slice(-60);D.usage=Object.fromEntries(keep.map(k=>[k,D.usage[k]]));save();checkRest()},15000);
+
+/* ---------- grown-up panel ---------- */
+const mins=s=>`${Math.round(s/60)}분`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parent=()=>{
+ const wp=load(WP),got=(wp.got||[]),days=[];
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({k:dkey(d),n:'일월화수목금토'[d.getDay()],t:i===0})}
+ const vals=days.map(d=>D.usage[d.k]||0),max=Math.max(...vals,600),week=vals.reduce((a,b)=>a+b,0);
+ $('pbody').innerHTML=`
+ <div class="sec"><h3>사용 시간</h3><p class="sub">지도와 놀이 세계를 연 시간이에요 (15초 단위)</p>
+  <div class="big">${mins(used())} <small>오늘 · 이번 7일 ${mins(week)}</small></div>
+  <div class="days">${days.map((d,i)=>`<div class="day${d.t?' today':''}"><b>${d.t?'오늘':d.n}</b><i style="width:${vals[i]/max*100}%"></i><span>${mins(vals[i])}</span></div>`).join('')}</div></div>
+ <div class="sec"><h3>하루 사용 시간</h3><p class="sub">정한 시간이 지나면 "내일 또 만나요" 화면이 나와요</p>
+  <div class="opts">${[0,5,10,15,20,30].map(m=>`<button class="opt" data-limit="${m}" aria-pressed="${D.limit===m}">${m?m+'분':'제한 없음'}</button>`).join('')}</div>
+  ${D.limit?`<p class="sub" style="margin-top:12px">오늘 남은 시간: ${mins(Math.max(0,allowed()-used()))}</p><button class="opt" data-extra="1">오늘 10분 더 주기</button>`:''}</div>
+ <div class="sec"><h3>배운 단어</h3><p class="sub">Word Picnic에서 한 번 이상 맞힌 단어예요</p>
+  <div class="big">${got.length}<small> / 36 단어 · 별 ${wp.stars||0}개</small></div>
+  <div class="words">${got.length?got.map(w=>`<span>${esc(w)}</span>`).join(''):'<span>아직 없어요</span>'}</div></div>
+ <div class="sec"><h3>캐릭터</h3><p class="sub">아이가 고른 배달부예요</p>
+  <div class="opts"><button class="opt" data-sethero="princess" aria-pressed="${D.hero==='princess'}">공주</button><button class="opt" data-sethero="prince" aria-pressed="${D.hero==='prince'}">왕자</button><button class="opt" data-rechoose="1">아이가 다시 고르게 하기</button></div></div>
+ <div class="sec"><h3>놀이 세계</h3><p class="sub">새 세계가 생기면 지도에서 열려요</p>
+  <ul class="wl">${WORLDS.map(w=>`<li><span>${w.mystery?'비밀 장소':`${w.name} · ${w.ko}`}</span><em class="${w.open?'':'soon'}">${w.open?'열림':'준비 중'}</em></li>`).join('')}</ul></div>
+ <div class="sec"><h3>기록 지우기</h3><p class="sub">별, 스티커, 사용 시간, 캐릭터를 모두 지워요. 되돌릴 수 없어요.</p>
+  <button class="opt danger" data-wipe="1">모든 기록 지우기</button></div>`;
+ $('parent').classList.add('show');$('rest').classList.remove('show');$('pclose').focus();
+};
+const closeParent=()=>{$('parent').classList.remove('show');bar();drawMap();checkRest()};
+
+/* ---------- long press on every lock ---------- */
+const LOCK=`<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>`;
+document.querySelectorAll('.lock').forEach(b=>{
+ b.innerHTML=LOCK;let t=0;
+ const stop=()=>{clearTimeout(t);b.classList.remove('hold')};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('hold');t=setTimeout(()=>{stop();parent()},1500)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('click',()=>{if(!$('parent').classList.contains('show'))tip('어른 화면은 자물쇠를 길게 눌러요')});
+});
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',e=>{
+ const pl=e.target.closest('.place');if(pl){go(pl.dataset.w);return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hero){D.hero=d.hero;save();$('choose').classList.remove('show');bar();drawMap();speak(d.hero==='prince'?'Hello, prince!':'Hello, princess!');tip('마법 배달부가 됐어요! 반짝이는 곳을 눌러 봐요');return}
+ if(b.id==='back'){closeWorld();return}
+ if(b.id==='pclose'){closeParent();return}
+ if(d.limit!=null){D.limit=+d.limit;save();parent();return}
+ if(d.extra){const k=today();D.extra={[k]:(D.extra[k]||0)+600};save();parent();return}
+ if(d.sethero){D.hero=d.sethero;save();parent();return}
+ if(d.rechoose){D.hero=null;save();closeParent();showChoose();return}
+ if(d.wipe){if(!d.arm){d.arm=1;b.textContent='한 번 더 누르면 지워져요';return}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(WP)}catch(e){}
+  Object.assign(D,{hero:null,usage:{},limit:0,extra:{},at:'castle'});closeParent();showChoose();return}
+});
+document.addEventListener('keydown',e=>{const pl=e.target.closest&&e.target.closest('.place');if(pl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(pl.dataset.w)}});
+addEventListener('storage',bar);
+
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+bar();drawMap();fit();
+if(!D.hero)showChoose();
+checkRest();
+}
+</script>
+</body>
+</html>
