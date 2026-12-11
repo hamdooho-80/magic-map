@@ -122,9 +122,16 @@ button.stars{border:0;cursor:pointer}
 .tray-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .tray-h b{font-size:20px}
 .titems{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px}
-.titem{flex:none;width:96px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 4px;display:grid;justify-items:center;gap:2px;font-size:14px;font-weight:600}
-.titem svg{width:64px;height:64px}
+.titem{flex:none;width:96px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 4px;display:grid;justify-items:center;gap:2px;font-size:14px;font-weight:600;touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.titem svg{width:64px;height:64px;pointer-events:none}
+.titem.picked{opacity:.35;border-style:dashed}
 .tempty{margin:6px 0;opacity:.75}
+.trayp.drop{background:#ffe9f2}
+.trayp.drop::after{content:'여기에 놓으면 다시 넣어요';position:absolute;inset:4px;border:4px dashed #ff7aa8;border-radius:18px;display:grid;place-items:center;font-size:20px;font-weight:700;color:#d6336c;background:#ffe9f2e6;pointer-events:none}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;filter:drop-shadow(0 10px 6px #1d2b5340);transition:opacity .15s}
+.ghost svg{width:100%;height:100%;display:block}
+.ghost.out{opacity:.45}
+body.decor #scene{touch-action:none}
 body.decor .dock,body.decor .tip{display:none}
 body.decor .trayp{display:block}
 body.decor .place{pointer-events:none}
@@ -684,13 +691,44 @@ const wardrobe=()=>{
 let decor=false;
 const decoLayer=()=>D.own.deco.filter(d=>d.x!=null).map(d=>`<g class="deco" data-u="${d.u}" transform="translate(${d.x} ${d.y}) scale(.8)"><g filter="url(#mstk)">${decoArt(d.k)}</g>${decor?`<g class="dx" data-dx="${d.u}" transform="translate(58 -128)"><circle r="20" fill="#ff5a5f" stroke="#fff" stroke-width="4"/><path d="M-7-7l14 14M7-7l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:''}</g>`).join('');
 const tray=()=>{const un=D.own.deco.filter(d=>d.x==null);
- $('trayItems').innerHTML=un.length?un.map(d=>`<button class="titem" data-place="${d.u}" aria-label="${d.k.startsWith('draw:')?'내 그림':ITEM[d.k].ko}">${itemIcon(d.k)}<span>${d.k.startsWith('draw:')?'내 그림':ITEM[d.k].ko}</span></button>`).join(''):`<p class="tempty">${D.own.deco.length?'모든 아이템을 섬에 놓았어요. ×를 누르면 다시 넣을 수 있어요.':'보물상자를 열거나 그림을 그리면 아이템이 생겨요.'}</p>`};
-const setDecor=on=>{decor=on;document.body.classList.toggle('decor',on);drawMap();if(on){tray();tip('아이템을 눌러 섬에 놓고, 끌어서 옮겨요',6000)}};
+ $('trayItems').innerHTML=un.length?un.map(d=>`<button class="titem" data-place="${d.u}" aria-label="${d.k.startsWith('draw:')?'내 그림':ITEM[d.k].ko}">${itemIcon(d.k)}<span>${d.k.startsWith('draw:')?'내 그림':ITEM[d.k].ko}</span></button>`).join(''):`<p class="tempty">${D.own.deco.length?'모든 아이템을 섬에 놓았어요. 여기로 끌어오거나 ×를 누르면 다시 넣을 수 있어요.':'보물상자를 열거나 그림을 그리면 아이템이 생겨요.'}</p>`};
+const setDecor=on=>{decor=on;document.body.classList.toggle('decor',on);drawMap();if(on){tray();tip('아이템을 섬으로 끌어다 놓아요. 아래로 끌어오면 다시 넣어요',6000)}};
 const svgPt=(e)=>{const sv=$('scene'),p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())};
+const clampX=x=>Math.round(Math.min(1010,Math.max(270,x))),clampY=y=>Math.round(Math.min(700,Math.max(130,y)));
+const overTray=e=>{const r=$('tray').getBoundingClientRect();return e.clientY>=r.top};
+const toTop=d=>{D.own.deco=D.own.deco.filter(x=>x!==d);D.own.deco.push(d)};
+let trayDropAt=0;
+/* move items already on the island; drop on the tray to put them back */
 {let dr=null;
- $('scene').addEventListener('pointerdown',e=>{if(!decor||e.target.closest('.dx'))return;const g=e.target.closest('.deco');if(!g)return;const d=D.own.deco.find(x=>x.u===g.dataset.u);if(!d)return;const p=svgPt(e);dr={g,d,dx:p.x-d.x,dy:p.y-d.y};g.setPointerCapture(e.pointerId);e.preventDefault()});
- $('scene').addEventListener('pointermove',e=>{if(!dr)return;const p=svgPt(e);dr.d.x=Math.round(Math.min(1010,Math.max(270,p.x-dr.dx)));dr.d.y=Math.round(Math.min(700,Math.max(130,p.y-dr.dy)));dr.g.setAttribute('transform',`translate(${dr.d.x} ${dr.d.y}) scale(.8)`)});
- const end=()=>{if(dr){save();dr=null}};$('scene').addEventListener('pointerup',end);$('scene').addEventListener('pointercancel',end);}
+ $('scene').addEventListener('pointerdown',e=>{if(!decor||dr||e.target.closest('.dx'))return;const g=e.target.closest('.deco');if(!g)return;const d=D.own.deco.find(x=>x.u===g.dataset.u);if(!d)return;const p=svgPt(e);
+  toTop(d);g.parentNode.insertBefore(g,$('hero'));
+  dr={g,d,id:e.pointerId,dx:p.x-d.x,dy:p.y-d.y,back:false};g.setPointerCapture(e.pointerId);g.setAttribute('transform',`translate(${d.x} ${d.y}) scale(.9)`);e.preventDefault()});
+ $('scene').addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const p=svgPt(e);dr.d.x=clampX(p.x-dr.dx);dr.d.y=clampY(p.y-dr.dy);
+  dr.back=overTray(e);$('tray').classList.toggle('drop',dr.back);dr.g.style.opacity=dr.back?.5:'';
+  dr.g.setAttribute('transform',`translate(${dr.d.x} ${dr.d.y}) scale(.9)`)});
+ const end=e=>{if(!dr||e.pointerId!==dr.id)return;const {d,back}=dr;dr=null;$('tray').classList.remove('drop');
+  if(back&&e.type==='pointerup'){d.x=d.y=null;save();drawMap();tray();return}
+  save();drawMap()};
+ $('scene').addEventListener('pointerup',end);$('scene').addEventListener('pointercancel',end);}
+/* drag a new item up from the tray onto the island; a short tap still places it */
+{let td=null;
+ const stop=()=>{if(!td)return;td.gh&&td.gh.remove();td.b.classList.remove('picked');td=null};
+ $('trayItems').addEventListener('pointerdown',e=>{if(!decor||td)return;const b=e.target.closest('.titem');if(!b)return;
+  td={b,u:b.dataset.place,id:e.pointerId,sx:e.clientX,sy:e.clientY,on:false,gh:null};if(e.pointerType==='mouse')e.preventDefault()});
+ window.addEventListener('pointermove',e=>{if(!td||e.pointerId!==td.id)return;
+  if(!td.on){const mx=e.clientX-td.sx,my=e.clientY-td.sy;if(Math.hypot(mx,my)<10)return;  /* on touch, a sideways swipe scrolls the tray (touch-action:pan-x) and cancels this */
+   const d=D.own.deco.find(x=>x.u===td.u);if(!d){td=null;return}
+   const k=$('scene').getScreenCTM().a*.8,w=150*k,h=155*k;
+   td.on=true;td.w=w;td.h=h;td.b.classList.add('picked');
+   const gh=document.createElement('div');gh.className='ghost';gh.style.width=w+'px';gh.style.height=h+'px';gh.innerHTML=itemIcon(d.k);document.body.appendChild(gh);td.gh=gh}
+  /* the item's base sits at the fingertip, so the finger never hides it */
+  td.gh.style.transform=`translate(${e.clientX-td.w/2}px,${e.clientY-td.h*145/155}px)`;
+  td.gh.classList.toggle('out',overTray(e));e.preventDefault()},{passive:false});
+ const end=e=>{if(!td||e.pointerId!==td.id)return;
+  if(td.on){trayDropAt=Date.now();
+   if(e.type==='pointerup'&&!overTray(e)){const d=D.own.deco.find(x=>x.u===td.u);if(d){const p=svgPt(e);d.x=clampX(p.x);d.y=clampY(p.y);toTop(d);stop();save();drawMap();tray();return}}}
+  stop()};
+ window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);}
 
 /* ---------- drawing ---------- */
 const DCOL=['#3d2233','#ef3e43','#ff8c42','#ffd24a','#3fbf5a','#3a9fe8','#8e5bd6','#ff8fc0','#9a5b2e','#ffffff'];
@@ -738,7 +776,7 @@ document.addEventListener('click',e=>{
  if(d.buy==='reward-no'){rwAsk=false;shop();return}
  if(d.buy==='reward-yes'){claimReward();return}
  if(d.wear!=null){const [c,id]=d.wear.split(':');if(id)D.wear[c]=id;else delete D.wear[c];save();wardrobe();bar();drawMap();if(id)speak(ITEM[id].en.replace(/^an? /,''));return}
- if(d.place){const it=D.own.deco.find(x=>x.u===d.place);if(it){const vb=$('scene').viewBox.baseVal;it.x=Math.round(Math.min(960,Math.max(320,vb.x+vb.width/2+(Math.random()-.5)*160)));it.y=Math.round(Math.min(640,Math.max(200,vb.y+vb.height/2+60+(Math.random()-.5)*100)));save();drawMap();tray()}return}
+ if(d.place){if(Date.now()-trayDropAt<500)return;const it=D.own.deco.find(x=>x.u===d.place);if(it){const vb=$('scene').viewBox.baseVal;it.x=Math.round(Math.min(960,Math.max(320,vb.x+vb.width/2+(Math.random()-.5)*160)));it.y=Math.round(Math.min(640,Math.max(200,vb.y+vb.height/2+60+(Math.random()-.5)*100)));save();drawMap();tray()}return}
  if(b.id==='decorDone'){setDecor(false);return}
  if(d.col){DR.c=d.col;DR.erase=false;drawTools();return}
  if(d.size){DR.s=+d.size;drawTools();return}
