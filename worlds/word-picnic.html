@@ -97,7 +97,6 @@ footer b{white-space:nowrap;font-size:16px}
   <div class="stars" aria-live="polite"><svg viewBox="0 0 40 40"><use href="#star"/></svg><span id="starN">0</span></div>
 </header>
 <nav class="bar">
-  <div class="group" id="cats" role="group" aria-label="주제"></div>
   <div class="group" id="modes" role="group" aria-label="놀이"></div>
 </nav>
 <main id="stage"></main>
@@ -185,7 +184,6 @@ const SPK=`<svg viewBox="0 0 40 40"><path d="M6 15h7l9-8v26l-9-8H6z" fill="#fff"
 const STAR=`<svg viewBox="0 0 40 40"><use href="#star"/></svg>`;
 
 const chips=()=>{
- $('cats').innerHTML=CATS.map(c=>`<button class="chip" data-cat="${c.id}" aria-pressed="${S.cat===c.id}">${c.en}<small>${c.ko}</small></button>`).join('');
  $('modes').innerHTML=MODES.map(m=>`<button class="chip mode" data-mode="${m.id}" aria-pressed="${S.mode===m.id}">${m.en}<small>${m.ko}</small></button>`).join('');
 };
 const shelf=()=>{
@@ -196,9 +194,13 @@ const shelf=()=>{
 };
 const dots=()=>`<div class="dots" aria-label="${S.idx+1}번째 문제">${Array.from({length:ROUND},(_,i)=>`<i class="${i<S.idx?'on':i===S.idx?'now':''}"></i>`).join('')}</div>`;
 const newQ=()=>{
- const pool=words(CATS.find(c=>c.id===S.cat));
- let t;do{t=pool[Math.random()*pool.length|0]}while(pool.length>1&&S.last===t.w);
- S.last=t.w;S.lock=false;
+ /* Random from every topic: skip the last few words, and favour words not learned yet. */
+ S.recent=S.recent||[];
+ const fresh=ALL.filter(x=>!S.recent.includes(x.w)),newer=fresh.filter(x=>!S.got.includes(x.w));
+ const from=newer.length&&Math.random()<.6?newer:fresh;
+ const t=from[Math.random()*from.length|0];
+ S.recent=[t.w,...S.recent].slice(0,6);S.last=t.w;S.lock=false;
+ const pool=ALL.filter(x=>x.cat===t.cat);
  S.q={t:t.w,opts:shuffle([t,...shuffle(pool.filter(x=>x.w!==t.w)).slice(0,3)]).map(x=>x.w),filled:0,tiles:null};
  if(S.mode==='spell'){const extra=shuffle('abcdefghijklmnopqrstuvwxyz'.split('').filter(l=>!t.w.includes(l))).slice(0,t.w.length>6?1:2);S.q.tiles=shuffle([...t.w.split(''),...extra]).map(l=>({l,u:false}))}
 };
@@ -206,8 +208,7 @@ const render=()=>{
  chips();shelf();
  const st=$('stage');
  if(S.mode==='learn'){
-  const c=CATS.find(c=>c.id===S.cat);
-  st.innerHTML=`<p class="hint">카드를 누르면 영어로 읽어줘요. Tap a card to hear it.</p><div class="learn">${words(c).map(x=>`<button class="fc${S.got.includes(x.w)?' got':''}" data-say="${x.w}">${art(x)}<b>${x.w}</b><span>${x.k}</span></button>`).join('')}</div>`;
+  st.innerHTML=`<p class="hint">카드를 누르면 영어로 읽어줘요. Tap a card to hear it.</p><div class="learn">${shuffle(ALL).map(x=>`<button class="fc${S.got.includes(x.w)?' got':''}" data-say="${x.w}">${art(x)}<b>${x.w}</b><span>${x.k}</span></button>`).join('')}</div>`;
   return;
  }
  if(!S.q)newQ();
@@ -246,7 +247,6 @@ const restart=()=>{S.idx=0;S.score=0;S.q=null;S.miss=false;$('over').classList.r
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
- if(d.cat){S.cat=d.cat;restart();if(S.mode!=='learn')speak(S.q.t);return}
  if(d.mode){S.mode=d.mode;restart();if(S.mode!=='learn')speak(S.q.t);return}
  if(d.say){speak(d.say);return}
  if(b.id==='again'){restart();speak(S.q.t);return}
@@ -266,7 +266,7 @@ document.addEventListener('click',e=>{
   }else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');S.miss=true;boo()}
  }
 });
-const start=d=>{if(d&&d.cat)S.cat=d.cat;if(d&&d.mode)S.mode=d.mode;render()};
+const start=d=>{if(d&&d.mode)S.mode=d.mode;render()};
 window.claude?.hot?.snapshot?.(()=>({cat:S.cat,mode:S.mode}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

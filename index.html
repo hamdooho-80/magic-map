@@ -102,6 +102,16 @@ button:focus-visible,.place:focus-visible{outline:4px solid var(--gold);outline-
 .vrow i{font-style:normal;font-size:14px;white-space:nowrap;background:#eaf6fd;border-radius:10px;padding:4px 10px}
 .vrow[aria-pressed=true]{border-color:var(--ink)}
 .vrow[aria-pressed=true] i{background:var(--ink);color:#fff}
+.frow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fprev{width:84px;height:100px;background:#ffeaf2;border-radius:16px;flex:none}
+.fprev svg{width:100%;height:100%}
+label.opt{display:inline-flex;align-items:center;cursor:pointer}
+#crop{z-index:12}
+#cc{width:min(260px,64vw);height:auto;aspect-ratio:1;border-radius:50%;touch-action:none;background:#eee;display:block;margin:4px auto 12px;cursor:grab;box-shadow:0 0 0 5px #ff7aa8}
+.zoom{display:flex;align-items:center;gap:10px;justify-content:center;font-weight:600}
+.zoom input{width:min(220px,50vw);accent-color:#ff7aa8;height:44px}
+.cbtn{background:#2bb673;color:#fff;border:4px solid var(--ink);border-radius:20px;font-size:22px;font-weight:700;padding:8px 24px;box-shadow:0 5px 0 var(--ink);min-height:52px;margin:4px}
+.cbtn.alt{background:#fff;color:var(--ink)}
 .danger{border-color:var(--coral);color:var(--coral)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){.hi span{display:none}.me{width:40px;height:48px}.pick b{font-size:20px}}
@@ -147,6 +157,13 @@ button:focus-visible,.place:focus-visible{outline:4px solid var(--gold);outline-
   <div class="grid" id="pbody"></div>
 </section>
 
+<section class="full dim" id="crop" aria-label="얼굴 사진 맞추기">
+  <div class="box"><h2>얼굴 맞추기</h2><p>사진을 끌어서 얼굴을 동그라미 안에 맞춰 주세요.</p>
+    <canvas id="cc" width="520" height="520"></canvas>
+    <label class="zoom" for="cz">크기 <input type="range" id="cz" min="1" max="4" step="0.01" value="1"></label>
+    <p><button class="cbtn" id="csave">저장</button><button class="cbtn alt" id="ccancel">취소</button></p>
+    <p class="small" id="cmsg"></p></div>
+</section>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <filter id="stk" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/><feOffset in="d" dy="4" result="o"/><feFlood flood-color="#5a3a4a" flood-opacity=".18"/><feComposite in2="o" operator="in" result="sh"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <path id="star" d="M20 3l5 11 12 1.5-9 8.5 2.5 12L20 30l-10.5 6 2.5-12-9-8.5L15 14z" fill="#ffcf3a" stroke="#1d2b53" stroke-width="3" stroke-linejoin="round"/>
@@ -175,7 +192,12 @@ const WORLDS=[
 const CASTLE={x:640,y:360,hx:560,hy:478};
 
 const HP={skin:'#ffe1cf',hair:'#e0a15c',dress:'#ff8fbf',dressL:'#ffc4de',gold:'#ffd24a',gem:'#ff5c9a',cape:'#ff6b6b',jacket:'#6aa6ff',pants:'#4a6fd0',cheek:'#ff9fb8',eye:'#3d2233',line:'#5a3a4a'};
-const hero=(t)=>{
+/* Face photo: saved only on this device (localStorage), never uploaded. */
+const FKEY='magic-face-v1';
+const faceRec=()=>{try{return JSON.parse(localStorage.getItem(FKEY)||'null')||{}}catch(e){return {}}};
+const facePhoto=()=>{const f=faceRec();return f.on&&f.img?f.img:null};
+let heroN=0;
+const hero=(t,opt={})=>{
  const P=HP,ln=`stroke="${P.line}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`,sh=(c,x='')=>`fill="${P[c]}" ${ln} ${x}`;
  const spark=(x,y,r,c=P.gold)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${c}"/>`;
  const star=(x,y,r)=>`<path d="${Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;return `${i?'L':'M'}${(x+Math.cos(a)*rr).toFixed(1)} ${(y+Math.sin(a)*rr).toFixed(1)}`}).join('')}Z" ${sh('gold')}/>`;
@@ -184,22 +206,25 @@ const hero=(t)=>{
  const arms=c=>`<ellipse cx="72" cy="170" rx="8" ry="15" ${sh(c,'transform="rotate(35 72 170)"')}/><ellipse cx="128" cy="170" rx="8" ry="15" ${sh(c,'transform="rotate(-35 128 170)"')}/><circle cx="65" cy="182" r="7.5" ${sh('skin')}/><circle cx="135" cy="182" r="7.5" ${sh('skin')}/>`;
  const wand=`<path d="M64 182 46 140" stroke="${P.gold}" stroke-width="5" stroke-linecap="round"/>${star(44,132,14)}${spark(26,118,6)}${spark(60,112,4)}`;
  const bag=`<path d="M122 150 140 190" stroke="${P.line}" stroke-width="3"/><rect x="132" y="186" width="22" height="18" rx="5" ${sh('gold')}/><path d="M132 193h22" stroke="${P.line}" stroke-width="2.5"/>`;
- const head=`<circle cx="100" cy="92" r="54" ${sh('skin')}/>`;
- const body=t==='prince'?
+ const photo=opt.photo===undefined?facePhoto():opt.photo,id=`fc${heroN++}`;
+ const head=photo?`<clipPath id="${id}"><circle cx="100" cy="92" r="52"/></clipPath><circle cx="100" cy="92" r="54" ${sh('skin')}/><image href="${photo}" x="46" y="38" width="108" height="108" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><circle cx="100" cy="92" r="53" fill="none" stroke="${P.line}" stroke-width="3.5"/>`:`<circle cx="100" cy="92" r="54" ${sh('skin')}/>`;
+ const prince=t==='prince';
+ const pre=prince?
   `<path d="M72 148C58 180 56 208 58 224h84c2-16 0-44-14-76Z" ${sh('cape')}/><rect x="86" y="196" width="12" height="24" rx="5" ${sh('pants')}/><rect x="102" y="196" width="12" height="24" rx="5" ${sh('pants')}/>
   <path d="M80 150h40c6 18 8 34 6 50H74c-2-16 0-32 6-50Z" ${sh('jacket')}/><path d="M80 152l42 44" stroke="${P.gold}" stroke-width="7" stroke-linecap="round"/>${[166,180,194].map(y=>`<circle cx="100" cy="${y}" r="3.2" fill="${P.gold}"/>`).join('')}
-  <ellipse cx="80" cy="152" rx="10" ry="6" ${sh('gold')}/><ellipse cx="120" cy="152" rx="10" ry="6" ${sh('gold')}/>${bag}${arms('jacket')}${wand}${head}
-  <path d="M46 98C40 52 72 34 100 34c30 0 58 18 54 64-4-16-10-24-18-30-6 10-18 14-32 12 4-6 2-12-2-16-10 12-26 16-40 14-6 4-12 10-16 20Z" ${sh('hair')}/><path d="M100 36q4-16 18-14-12 4-12 14z" ${sh('hair')}/>
-  <path d="M70 50 74 22l13 14 13-20 13 20 13-14 4 28q-30-8-60 0Z" ${sh('gold')}/><circle cx="100" cy="36" r="5" ${sh('gem')}/><circle cx="81" cy="40" r="3.5" fill="${P.jacket}"/><circle cx="119" cy="40" r="3.5" fill="${P.jacket}"/>
-  ${eye(80,102,0,-1)}${eye(120,102,0,1)}${cheek(68,118)}${cheek(132,118)}<path d="M94 120q6 6 12 0" stroke="${P.eye}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  <ellipse cx="80" cy="152" rx="10" ry="6" ${sh('gold')}/><ellipse cx="120" cy="152" rx="10" ry="6" ${sh('gold')}/>${bag}${arms('jacket')}${wand}`
  :`<path d="M48 96C38 150 50 190 70 198 80 182 80 170 86 160h28c6 10 6 22 16 38 20-8 32-48 22-102Z" ${sh('hair')}/><circle cx="62" cy="194" r="12" ${sh('hair')}/><circle cx="138" cy="194" r="12" ${sh('hair')}/>
   <path d="M62 222C64 196 78 172 88 158h24c10 14 24 38 26 64Q120 230 100 226 80 230 62 222Z" ${sh('dress')}/><path d="M64 220${'q6 8 12 0'.repeat(6)}" ${sh('dressL')}/>
   ${[[82,186],[104,200],[120,182],[94,208]].map(([x,y])=>spark(x,y,4,'#fff')).join('')}
   <path d="M86 146h28l4 16H82z" ${sh('dress')}/><circle cx="80" cy="154" r="11" ${sh('dressL')}/><circle cx="120" cy="154" r="11" ${sh('dressL')}/>${bag}${arms('skin')}${wand}
-  <path d="M92 162l-12-7v14zM108 162l12-7v14z" ${sh('gem')}/><circle cx="100" cy="162" r="5" ${sh('gem')}/>${head}
-  <path d="M46 94C44 52 72 34 100 34s56 18 54 60c-6-16-14-24-24-28-4 10-14 16-26 16 4-6 2-12-2-16-8 10-24 16-40 16-2-6-6-8-10-4-4 4-4 10-6 16Z" ${sh('hair')}/><path d="M68 52q24-14 50-6" stroke="#fff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/>
-  <path d="M72 48 78 28l10 12 12-18 12 18 10-12 6 20q-28-8-56 0Z" ${sh('gold')}/><circle cx="100" cy="38" r="5.5" ${sh('gem')}/>
-  ${eye(80,100,1,-1)}${eye(120,100,1,1)}${cheek(68,116)}${cheek(132,116)}<path d="M93 118q7 9 14 0z" fill="#e8577a" stroke="${P.line}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  <path d="M92 162l-12-7v14zM108 162l12-7v14z" ${sh('gem')}/><circle cx="100" cy="162" r="5" ${sh('gem')}/>`;
+ const hair=prince?`<path d="M46 98C40 52 72 34 100 34c30 0 58 18 54 64-4-16-10-24-18-30-6 10-18 14-32 12 4-6 2-12-2-16-10 12-26 16-40 14-6 4-12 10-16 20Z" ${sh('hair')}/><path d="M100 36q4-16 18-14-12 4-12 14z" ${sh('hair')}/>`
+  :`<path d="M46 94C44 52 72 34 100 34s56 18 54 60c-6-16-14-24-24-28-4 10-14 16-26 16 4-6 2-12-2-16-8 10-24 16-40 16-2-6-6-8-10-4-4 4-4 10-6 16Z" ${sh('hair')}/><path d="M68 52q24-14 50-6" stroke="#fff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/>`;
+ const crown=prince?`<path d="M70 ${photo?40:50} 74 ${photo?12:22}l13 14 13-20 13 20 13-14 4 28q-30-8-60 0Z" ${sh('gold')}/><circle cx="100" cy="${photo?26:36}" r="5" ${sh('gem')}/>`
+  :`<path d="M72 ${photo?40:48} 78 ${photo?20:28}l10 12 12-18 12 18 10-12 6 20q-28-8-56 0Z" ${sh('gold')} ${photo?'transform="translate(0 0)"':''}/><circle cx="100" cy="${photo?30:38}" r="5.5" ${sh('gem')}/>`;
+ const face=prince?`${eye(80,102,0,-1)}${eye(120,102,0,1)}${cheek(68,118)}${cheek(132,118)}<path d="M94 120q6 6 12 0" stroke="${P.eye}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  :`${eye(80,100,1,-1)}${eye(120,100,1,1)}${cheek(68,116)}${cheek(132,116)}<path d="M93 118q7 9 14 0z" fill="#e8577a" stroke="${P.line}" stroke-width="2.5" stroke-linejoin="round"/>`;
+ const body=pre+head+(photo?'':hair)+crown+(photo?'':face);
  return `<svg viewBox="0 0 200 240" aria-hidden="true"><ellipse cx="100" cy="228" rx="52" ry="7" fill="${P.line}" opacity=".12"/><g filter="url(#stk)">${body}</g>${spark(28,40,7,'#fff')}${spark(176,70,5,'#fff')}</svg>`;
 };
 
@@ -361,10 +386,14 @@ const parent=()=>{
   <div class="opts">${[[.7,'천천히'],[.85,'보통'],[1,'빠르게']].map(([r,n])=>`<button class="opt" data-rate="${r}" aria-pressed="${(vpref().rate||.85)===r}">${n}</button>`).join('')}</div>
   <p class="sub" style="margin-top:14px">원하는 목소리가 없으면 폰 설정 → 텍스트 음성 변환 → Google 엔진 톱니바퀴 → 음성 데이터 설치 → English (United States)에서 목소리를 바꿔 주세요. 바꾼 뒤 앱을 껐다 켜면 적용돼요.</p></div>
  <div class="sec"><h3>캐릭터</h3><p class="sub">아이가 고른 배달부예요</p>
-  <div class="opts"><button class="opt" data-sethero="princess" aria-pressed="${D.hero==='princess'}">공주</button><button class="opt" data-sethero="prince" aria-pressed="${D.hero==='prince'}">왕자</button><button class="opt" data-rechoose="1">아이가 다시 고르게 하기</button></div></div>
+  <div class="opts"><button class="opt" data-sethero="princess" aria-pressed="${D.hero==='princess'}">공주</button><button class="opt" data-sethero="prince" aria-pressed="${D.hero==='prince'}">왕자</button><button class="opt" data-rechoose="1">아이가 다시 고르게 하기</button></div>
+  <p class="sub" style="margin:16px 0 8px">얼굴</p>
+  ${(()=>{const f=faceRec(),has=!!f.img;return `<div class="frow">${has?`<div class="fprev">${hero(D.hero||'princess',{photo:f.img})}</div>`:''}<div class="opts"><button class="opt" data-face="draw" aria-pressed="${!f.on||!has}">그림 얼굴</button>${has?`<button class="opt" data-face="photo" aria-pressed="${!!(f.on&&has)}">사진 얼굴</button>`:''}<label class="opt" for="facefile">${has?'사진 바꾸기':'얼굴 사진 넣기'}</label>${has?'<button class="opt danger" data-face="del">사진 지우기</button>':''}</div></div>`})()}
+  <input type="file" id="facefile" accept="image/*" hidden>
+  <p class="sub" style="margin-top:10px">사진은 이 기기 안에만 저장되고 인터넷에는 올라가지 않아요.</p></div>
  <div class="sec"><h3>놀이 세계</h3><p class="sub">새 세계가 생기면 지도에서 열려요</p>
   <ul class="wl">${WORLDS.map(w=>`<li><span>${w.mystery?'비밀 장소':`${w.name} · ${w.ko}`}</span><em class="${w.open?'':'soon'}">${w.open?'열림':'준비 중'}</em></li>`).join('')}</ul></div>
- <div class="sec"><h3>기록 지우기</h3><p class="sub">별, 스티커, 사용 시간, 캐릭터를 모두 지워요. 되돌릴 수 없어요.</p>
+ <div class="sec"><h3>기록 지우기</h3><p class="sub">별, 스티커, 사용 시간, 캐릭터, 얼굴 사진을 모두 지워요. 되돌릴 수 없어요.</p>
   <button class="opt danger" data-wipe="1">모든 기록 지우기</button></div>`;
  const was=$('parent').classList.contains('show');$('parent').classList.add('show');$('rest').classList.remove('show');if(!was)$('pclose').focus();
 };
@@ -391,13 +420,29 @@ document.addEventListener('click',e=>{
  if(d.limit!=null){D.limit=+d.limit;save();parent();return}
  if(d.extra){const k=today();D.extra={[k]:(D.extra[k]||0)+600};save();parent();return}
  if(d.sethero){D.hero=d.sethero;save();parent();return}
+ if(d.face){const f=faceRec();if(d.face==='del'){try{localStorage.removeItem(FKEY)}catch(e){}}else{try{localStorage.setItem(FKEY,JSON.stringify(Object.assign(f,{on:d.face==='photo'})))}catch(e){}}bar();const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
  if(d.vi!=null){const i=+d.vi;setVpref({uri:i<0?'':VL[i].voiceURI});speak(SAMPLE);const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
  if(d.rate){setVpref({rate:+d.rate});speak(SAMPLE);const y=$('parent').scrollTop;parent();$('parent').scrollTop=y;return}
  if(d.rechoose){D.hero=null;save();closeParent();showChoose();return}
  if(d.wipe){if(!d.arm){d.arm=1;b.textContent='한 번 더 누르면 지워져요';return}
-  try{localStorage.removeItem(KEY);localStorage.removeItem(WP)}catch(e){}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(WP);localStorage.removeItem(FKEY)}catch(e){}
   Object.assign(D,{hero:null,usage:{},limit:0,extra:{},at:'castle'});closeParent();showChoose();return}
 });
+
+/* ---------- face photo crop (stays on this device) ---------- */
+const CR={img:null,z:1,x:0,y:0};
+const cdraw=(cv,k=1)=>{const c=cv.getContext('2d'),W=cv.width,i=CR.img;c.fillStyle='#ffe1cf';c.fillRect(0,0,W,W);if(!i)return;const sc=Math.max(520/i.width,520/i.height)*CR.z*k;c.drawImage(i,W/2+CR.x*k-i.width*sc/2,W/2+CR.y*k-i.height*sc/2,i.width*sc,i.height*sc)};
+const openCrop=file=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{Object.assign(CR,{img:im,z:1,x:0,y:0});$('cz').value=1;$('cmsg').textContent='';$('crop').classList.add('show');cdraw($('cc'))};im.onerror=()=>tip('사진을 열 수 없어요. 다른 사진을 골라 주세요');im.src=r.result};r.readAsDataURL(file)};
+document.addEventListener('change',e=>{if(e.target.id==='facefile'&&e.target.files&&e.target.files[0])openCrop(e.target.files[0]);if(e.target.id==='facefile')e.target.value=''});
+$('cz').addEventListener('input',e=>{CR.z=+e.target.value;cdraw($('cc'))});
+{let drag=null;const cv=$('cc');
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox:CR.x,oy:CR.y};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const k=520/cv.getBoundingClientRect().width;CR.x=drag.ox+(e.clientX-drag.x)*k;CR.y=drag.oy+(e.clientY-drag.y)*k;cdraw(cv)});
+ ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>drag=null));}
+$('ccancel').addEventListener('click',()=>$('crop').classList.remove('show'));
+$('csave').addEventListener('click',()=>{const out=document.createElement('canvas');out.width=out.height=256;cdraw(out,256/520);
+ try{localStorage.setItem(FKEY,JSON.stringify({img:out.toDataURL('image/jpeg',.85),on:true}))}catch(e){$('cmsg').textContent='저장 공간이 부족해서 저장하지 못했어요.';return}
+ $('crop').classList.remove('show');bar();const y=$('parent').scrollTop;parent();$('parent').scrollTop=y});
 document.addEventListener('keydown',e=>{const pl=e.target.closest&&e.target.closest('.place');if(pl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(pl.dataset.w)}});
 addEventListener('storage',bar);
 
