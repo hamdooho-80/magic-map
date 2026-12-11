@@ -53,7 +53,14 @@ main{overflow:auto;padding:4px max(16px,3vw) 16px;display:flex;flex-direction:co
 @keyframes pop{40%{transform:scale(1.1) rotate(-3deg)}}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .spell{display:grid;gap:14px;justify-items:center;width:100%}
-.spell .card{width:min(260px,32svh,70vw)}
+/* fixed padding: a % would follow the whole stage width and shrink the picture */
+.spell .card{width:min(320px,70vw,max(150px,calc(100svh - 560px)));padding:20px}
+/* landscape: picture on the left, question and letters on the right, so the big card still fits the height */
+@media(min-aspect-ratio:5/4) and (min-width:720px){
+ .spell{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:clamp(20px,4vw,56px);width:min(100%,1100px)}
+ .spell .card{grid-row:1/4;width:min(340px,max(140px,calc(100svh - 270px)))}
+ .spell>:not(.card){grid-column:2}
+}
 .slots,.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .slot{width:clamp(44px,9vw,64px);height:clamp(54px,10vw,74px);border-bottom:6px solid var(--ink);display:grid;place-items:center;font-size:clamp(32px,6vw,48px);font-weight:700}
 .slot.f{color:var(--green)}
@@ -151,8 +158,13 @@ const ALL=CATS.flatMap(words),BY=Object.fromEntries(ALL.map(x=>[x.w,x]));
 const art=x=>`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="30" ry="4" fill="${O}" opacity=".12"/><g filter="url(#stk4)">${x.cat==='colors'?blob(x.col):x.cat==='numbers'?balls(x.n,NUMC[x.n-1]):ART[x.w]}${(CHEEK[x.w]||[]).map(([cx,cy])=>`<ellipse cx="${cx}" cy="${cy}" rx="6" ry="3.6" fill="#ff9fb8" opacity=".75"/>`).join('')}</g></svg>`;
 const ROUND=5,KEY='word-picnic-v1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-const S={cat:'animals',mode:'listen',stars:saved.stars??0,got:saved.got??[],idx:0,score:0,q:null,last:null,lock:false};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({stars:S.stars,got:S.got}))}catch(e){}};
+/* stars: this game's count, cleared by its reset. earned: every star ever won here, never goes down;
+   the map's star wallet counts new stars from it, so a reset here never takes stars away. */
+const S={cat:'animals',mode:'listen',stars:saved.stars??0,earned:saved.earned??saved.stars??0,got:saved.got??[],idx:0,score:0,q:null,last:null,lock:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({stars:S.stars,earned:S.earned,got:S.got}))}catch(e){}};
+/* Show the same number as the map: stars left to spend = the map's wallet plus stars won since it last looked. */
+const walletN=()=>{let m=null;try{m=JSON.parse(localStorage.getItem('magic-map-v1')||'null')}catch(e){}
+ if(!m||m.wallet==null)return S.earned;return m.wallet+Math.max(0,S.earned-(m.seen||0))};
 const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -194,7 +206,7 @@ const chips=()=>{
  $('modes').innerHTML=MODES.map(m=>`<button class="chip mode" data-mode="${m.id}" aria-pressed="${S.mode===m.id}">${m.en}<small>${m.ko}</small></button>`).join('');
 };
 const shelf=()=>{
- $('starN').textContent=S.stars;
+ $('starN').textContent=walletN();
  $('shelfN').textContent=`스티커 ${S.got.length}/${ALL.length}`;
  const got=S.got.filter(w=>BY[w]);
  $('shelf').innerHTML=got.map(w=>`<div title="${w}">${art(BY[w])}</div>`).join('')+Array.from({length:Math.max(0,6-got.length)},()=>`<div class="empty"></div>`).join('');
@@ -237,7 +249,7 @@ const flyStar=from=>{
 const win=(el,firstTry)=>{
  S.lock=true;yay();const w=S.q.t;
  setTimeout(()=>speak(`${w}!`),250);
- if(firstTry){S.stars++;S.score++;flyStar(el)}
+ if(firstTry){S.stars++;S.earned++;S.score++;flyStar(el)}
  if(!S.got.includes(w))S.got.push(w);
  save();setTimeout(shelf,700);
  setTimeout(()=>{S.idx++;S.q=null;if(S.idx>=ROUND)done();else{render();setTimeout(()=>speak(S.q.t),150)}},1500);

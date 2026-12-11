@@ -430,7 +430,7 @@ const speak=(t,rate=.8)=>{
 const soundHint=()=>tip('소리가 안 나요? 미디어 볼륨과 설정의 텍스트 음성 변환(Google, 영어)을 확인해 주세요',7000);
 
 /* ---------- top bar ---------- */
-const wpStars=()=>load(WP).stars||0;
+const wpStars=()=>{const w=load(WP);return w.earned??w.stars??0};
 const bar=()=>{
  const P=D.hero==='prince';
  $('meMini').innerHTML=hero(D.hero||'princess');
